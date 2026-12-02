@@ -22,7 +22,7 @@ export function Navbar() {
           className="inline-flex items-center py-1.5 px-1 -ml-1 rounded-xl shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <img
-            src="/logo-terranea.svg"
+            src="./logo-terranea.svg"
             alt="Terránea Coffee Bar and Ceramics"
             width={70}
             height={64}

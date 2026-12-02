@@ -39,7 +39,7 @@ export const products = [
     categoryLabel: "Mocktails",
     description: "Bebida concentrada de café, con zumo cítrico y tónica.",
     price: "$4.600",
-    image: "/menu/mocktails/super-tonic.webp",
+    image: "./menu/mocktails/super-tonic.webp",
     tags: ["De Autor"],
     featured: true
   },
@@ -51,7 +51,7 @@ export const products = [
     categoryLabel: "Mocktails",
     description: "Mocktail de matcha, espuma cremosa de limón, amarena y ginger beer.",
     price: "$5.200",
-    image: "/menu/mocktails/caperucita-en-el-bosque.webp",
+    image: "./menu/mocktails/caperucita-en-el-bosque.webp",
     tags: ["De Autor"],
     featured: true
   },
@@ -63,7 +63,7 @@ export const products = [
     categoryLabel: "Mocktails",
     description: "Mocktail de concentrado de café, especias y leche destilada por congelación.",
     price: "$4.600",
-    image: "/menu/mocktails/cola-de-mono.webp",
+    image: "./menu/mocktails/cola-de-mono.webp",
     tags: ["De Autor"],
     featured: false
   },
@@ -75,7 +75,7 @@ export const products = [
     categoryLabel: "Mocktails",
     description: "Ginger beer artesanal, café y especia picante.",
     price: "$4.600",
-    image: "/menu/mocktails/super-ginger.webp",
+    image: "./menu/mocktails/super-ginger.webp",
     tags: ["Especiado"],
     featured: false
   },
@@ -93,7 +93,7 @@ export const products = [
       { label: "Simple", price: "$2.300" },
       { label: "Doble", price: "$2.800" }
     ],
-    image: "/menu/bebidas-calientes/espresso.webp",
+    image: "./menu/bebidas-calientes/espresso.webp",
     tags: [],
     featured: false
   },
@@ -109,7 +109,7 @@ export const products = [
       { label: "Simple", price: "$2.600" },
       { label: "Doble", price: "$3.000" }
     ],
-    image: "/menu/bebidas-calientes/americano.webp",
+    image: "./menu/bebidas-calientes/americano.webp",
     tags: [],
     featured: false
   },
@@ -125,7 +125,7 @@ export const products = [
       { label: "Simple", price: "$2.900" },
       { label: "Doble", price: "$3.600" }
     ],
-    image: "/menu/bebidas-calientes/cappuccino.webp",
+    image: "./menu/bebidas-calientes/cappuccino.webp",
     tags: [],
     featured: false
   },
@@ -141,7 +141,7 @@ export const products = [
       { label: "Simple", price: "$3.600" },
       { label: "Doble", price: "$4.200" }
     ],
-    image: "/menu/bebidas-calientes/latte.webp",
+    image: "./menu/bebidas-calientes/latte.webp",
     tags: [],
     featured: false
   },
@@ -153,7 +153,7 @@ export const products = [
     categoryLabel: "Bebidas Calientes",
     description: "Syrup de manzana, leche y espresso.",
     price: "$4.200",
-    image: "/menu/bebidas-calientes/latte-manzana.webp",
+    image: "./menu/bebidas-calientes/latte-manzana.webp",
     tags: ["De Temporada"],
     featured: false
   },
@@ -165,7 +165,7 @@ export const products = [
     categoryLabel: "Bebidas Calientes",
     description: "Té orgánico, syrup de té y leche.",
     price: "$3.900",
-    image: "/menu/bebidas-calientes/chai-latte.webp",
+    image: "./menu/bebidas-calientes/chai-latte.webp",
     tags: ["Orgánico"],
     featured: false
   },
@@ -177,7 +177,7 @@ export const products = [
     categoryLabel: "Bebidas Calientes",
     description: "Latte con miso.",
     price: "$3.600",
-    image: "/menu/bebidas-calientes/miso-latte.webp",
+    image: "./menu/bebidas-calientes/miso-latte.webp",
     tags: ["De Autor"],
     featured: false
   },
@@ -189,7 +189,7 @@ export const products = [
     categoryLabel: "Bebidas Calientes",
     description: "Concentrado tradicional de especias y té, con leche y café.",
     price: "$4.400",
-    image: "/menu/bebidas-calientes/dirty-chai.webp",
+    image: "./menu/bebidas-calientes/dirty-chai.webp",
     tags: [],
     featured: false
   },
@@ -201,7 +201,7 @@ export const products = [
     categoryLabel: "Bebidas Calientes",
     description: "Té Matcha japonés y leche.",
     price: "$4.200",
-    image: "/menu/bebidas-calientes/matcha-latte.webp",
+    image: "./menu/bebidas-calientes/matcha-latte.webp",
     tags: ["Japonés"],
     featured: false
   },
@@ -213,7 +213,7 @@ export const products = [
     categoryLabel: "Bebidas Calientes",
     description: "Mezcla de cacao magro, tableta pulverizada y leche.",
     price: "$4.000",
-    image: "/menu/bebidas-calientes/chocolate-caliente.webp",
+    image: "./menu/bebidas-calientes/chocolate-caliente.webp",
     tags: [],
     featured: false
   },
@@ -225,7 +225,7 @@ export const products = [
     categoryLabel: "Bebidas Calientes",
     description: "Té o infusión a elección.",
     price: "$2.800",
-    image: "/menu/bebidas-calientes/te-o-infusion.webp",
+    image: "./menu/bebidas-calientes/te-o-infusion.webp",
     tags: [],
     featured: false
   },
@@ -237,7 +237,7 @@ export const products = [
     categoryLabel: "Bebidas Calientes",
     description: "50 grs de té a elección de la marca Copihue.",
     price: "$7.900",
-    image: "/menu/bebidas-calientes/te-copihue.webp",
+    image: "./menu/bebidas-calientes/te-copihue.webp",
     tags: ["50 grs"],
     featured: false
   },
@@ -251,7 +251,7 @@ export const products = [
     categoryLabel: "Bebidas Frías",
     description: "Hielo, leche y espresso.",
     price: "$4.000",
-    image: "/menu/bebidas-frias/iced-latte.webp",
+    image: "./menu/bebidas-frias/iced-latte.webp",
     tags: ["Frío"],
     featured: false
   },
@@ -265,7 +265,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Croissant relleno de crema pastelera, manjar y frutos secos.",
     price: "$4.690",
-    image: "/menu/comida/croissant-relleno.webp",
+    image: "./menu/comida/croissant-relleno.webp",
     tags: [],
     featured: false
   },
@@ -277,7 +277,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Bollería bicolor rellena con pasta de chocolate a base de leche.",
     price: "$3.200",
-    image: "/menu/comida/pan-de-chocolate.webp",
+    image: "./menu/comida/pan-de-chocolate.webp",
     tags: ["Favorito"],
     featured: true
   },
@@ -289,7 +289,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Bollería hojaldrada rellena con confitura de naranja.",
     price: "$2.800",
-    image: "/menu/comida/babka.webp",
+    image: "./menu/comida/babka.webp",
     tags: ["Vegano"],
     featured: false
   },
@@ -301,7 +301,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Bollería hojaldrada rellena con manzana estofada y nueces partidas.",
     price: "$2.900",
-    image: "/menu/comida/rejilla-de-manzana.webp",
+    image: "./menu/comida/rejilla-de-manzana.webp",
     tags: ["Vegano"],
     featured: false
   },
@@ -313,7 +313,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Brownie de chocolate con pepitas de chocolate.",
     price: "$2.000",
-    image: "/menu/comida/brownie.webp",
+    image: "./menu/comida/brownie.webp",
     tags: [],
     featured: false
   },
@@ -325,7 +325,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Brownie con bola de helado de vainilla decorado.",
     price: "$3.890",
-    image: "/menu/comida/brownie-con-helado.webp",
+    image: "./menu/comida/brownie-con-helado.webp",
     tags: [],
     featured: false
   },
@@ -337,7 +337,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Waffles con helado de vainilla decorado.",
     price: "$6.490",
-    image: "/menu/comida/waffles-con-helado.webp",
+    image: "./menu/comida/waffles-con-helado.webp",
     tags: [],
     featured: false
   },
@@ -349,7 +349,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Muffin a elección, consulte sabores en barra.",
     price: "$2.800",
-    image: "/menu/comida/muffins.webp",
+    image: "./menu/comida/muffins.webp",
     tags: [],
     featured: false
   },
@@ -361,7 +361,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Yogurt, granola y topping dulce.",
     price: "$3.600",
-    image: "/menu/comida/granola.webp",
+    image: "./menu/comida/granola.webp",
     tags: [],
     featured: false
   },
@@ -373,7 +373,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Macarons belgas con base de almendra.",
     price: "$1.100",
-    image: "/menu/comida/macarons.webp",
+    image: "./menu/comida/macarons.webp",
     tags: ["Favorito"],
     featured: true
   },
@@ -385,7 +385,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Galletas artesanales de avena horneadas en casa.",
     price: "Consultar en barra",
-    image: "/menu/comida/galletas-de-avena.webp",
+    image: "./menu/comida/galletas-de-avena.webp",
     tags: ["Artesanal"],
     featured: false
   },
@@ -397,7 +397,7 @@ export const products = [
     categoryLabel: "Comida & Bollería",
     description: "Galletas artesanales crocantes con mezcla de semillas.",
     price: "Consultar en barra",
-    image: "/menu/comida/galletas-de-semillas.webp",
+    image: "./menu/comida/galletas-de-semillas.webp",
     tags: ["Artesanal"],
     featured: false
   }

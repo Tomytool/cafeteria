@@ -56,7 +56,7 @@ export function Hero() {
             <div className="relative mx-auto max-w-md lg:max-w-none">
               <div className="relative z-10 rounded-3xl overflow-hidden shadow-2xl border border-border group bg-surface">
                 <img
-                  src="/hero-barista.webp"
+                  src="./hero-barista.webp"
                   alt="Mocktails de autor sobre la barra de madera en Terránea Coffee Bar"
                   width={682}
                   height={1024}

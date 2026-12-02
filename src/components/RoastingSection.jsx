@@ -32,7 +32,7 @@ export function RoastingSection() {
             </div>
             <div className="lg:col-span-5 rounded-2xl overflow-hidden shadow-lg border border-border">
               <img
-                src="/roasting-cafe.webp"
+                src="./roasting-cafe.webp"
                 alt="Interior del local Terránea Coffee Bar and Ceramics con barra y estantería de cerámicas"
                 width={765}
                 height={1020}

@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: 'Lachrymose';
-  src: url('/fonts/Lachrymose-DEMO.otf') format('opentype');
+  src: url('./assets/fonts/Lachrymose-DEMO.otf') format('opentype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

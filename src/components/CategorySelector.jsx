@@ -1,11 +1,11 @@
 import { useRef } from "react";
 
 const CATEGORY_IMAGES = new Map([
-  ["todos", "/hero-barista.webp"],
-  ["mocktails", "/menu/mocktails/super-tonic.webp"],
-  ["bebidas-calientes", "/menu/bebidas-calientes/cappuccino.webp"],
-  ["bebidas-frias", "/menu/bebidas-frias/iced-latte.webp"],
-  ["comida", "/menu/comida/pan-de-chocolate.webp"],
+  ["todos", "./hero-barista.webp"],
+  ["mocktails", "./menu/mocktails/super-tonic.webp"],
+  ["bebidas-calientes", "./menu/bebidas-calientes/cappuccino.webp"],
+  ["bebidas-frias", "./menu/bebidas-frias/iced-latte.webp"],
+  ["comida", "./menu/comida/pan-de-chocolate.webp"],
 ]);
 
 const buildSlides = (categories, counts) => [

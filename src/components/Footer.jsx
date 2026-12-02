@@ -23,7 +23,7 @@ export function Footer() {
               className="inline-block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <img
-                src="/logo-terranea.svg"
+                src="./logo-terranea.svg"
                 alt="Terránea Coffee Bar and Ceramics"
                 width={96}
                 height={88}

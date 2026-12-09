@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112" width="120" height="112" fill="none" role="img" aria-label="Vaso de cerámica Terránea">
+  <path
+    d="M15 16 C15 12 20 10 60 10 C100 10 105 12 105 16 C106 38 110 62 106 78 C104 86 96 90 88 94 C85 95 84 99 81 101 C76 103 44 103 39 101 C36 99 35 95 32 94 C24 90 16 86 14 78 C10 62 14 38 15 16 Z"
+    stroke="#171512"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

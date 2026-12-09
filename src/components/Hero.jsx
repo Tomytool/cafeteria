@@ -24,13 +24,19 @@ export function Hero() {
               En <strong className="text-primary font-medium">TERRÁNEA COFFEE BAR</strong> seleccionamos granos de origen ético, mocktails de autor y bollería artesanal servidos en cerámica hecha a mano.
             </p>
 
-            {/* Botón de acción principal */}
-            <div className="flex items-center justify-center lg:justify-start pt-2">
+            {/* Botones de acción principales */}
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
               <a
                 href="#menu"
                 className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-center tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Ver Carta de Cafés
+              </a>
+              <a
+                href="#/fidelizacion"
+                className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-surface-elevated hover:bg-obsidian-700 border border-border hover:border-primary/60 text-foreground font-semibold text-center tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Tarjeta de Fidelización
               </a>
             </div>
 
@@ -63,7 +69,7 @@ export function Hero() {
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
-                  className="w-full h-[460px] sm:h-[500px] object-cover object-[50%_62%] motion-safe:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-700"
+                  className="w-full aspect-[3/4] max-h-[540px] object-cover object-center motion-safe:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-85" />
 

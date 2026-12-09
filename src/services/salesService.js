@@ -1,0 +1,129 @@
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { auth, db, isFirebaseConfigured } from "../lib/firebase";
+import {
+  buildSaleBreakdownLines,
+  formatClpPrice,
+  formatSaleDate,
+} from "../utils/orderUtils";
+
+const SALES_COLLECTION = "sales";
+const FORMSUBMIT_ENDPOINT = "https://formsubmit.co/ajax/terranea.cl@gmail.com";
+
+async function sendSaleEmail({
+  tableLabel,
+  dateLabel,
+  items,
+  itemCount,
+  total,
+  paymentMethod,
+}) {
+  const breakdownText = buildSaleBreakdownLines(items).join("\n");
+
+  const response = await fetch(FORMSUBMIT_ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      _subject: `Venta Finalizada — ${tableLabel} — ${dateLabel}`,
+      _template: "table",
+      mesa: tableLabel,
+      fecha: dateLabel,
+      metodo_pago: paymentMethod,
+      cantidad_productos: String(itemCount),
+      pedido_desglosado: breakdownText,
+      valor_total: formatClpPrice(total),
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error("No se pudo enviar el correo de la venta.");
+  }
+}
+
+async function saveSaleToFirestore({
+  destinationId,
+  tableLabel,
+  items,
+  itemCount,
+  total,
+  paymentMethod,
+  dateLabel,
+}) {
+  if (!isFirebaseConfigured || !db || !auth?.currentUser) {
+    return false;
+  }
+
+  const sanitizedItems = items.map((item) => ({
+    productId: String(item.productId || ""),
+    name: String(item.name || ""),
+    variantLabel: item.variantLabel ? String(item.variantLabel) : "",
+    quantity: Number(item.quantity) || 1,
+    unitPrice: Number(item.unitPrice) || 0,
+    lineTotal: Number(item.lineTotal) || 0,
+  }));
+
+  await addDoc(collection(db, SALES_COLLECTION), {
+    destinationId,
+    tableLabel,
+    items: sanitizedItems,
+    itemCount,
+    total,
+    paymentMethod,
+    dateLabel,
+    createdByUid: auth.currentUser.uid,
+    createdByEmail: auth.currentUser.email || "",
+    createdAt: serverTimestamp(),
+  });
+
+  return true;
+}
+
+export async function submitTableSale({
+  destinationId,
+  tableLabel,
+  items,
+  itemCount,
+  total,
+  paymentMethod = "Pago en Caja",
+}) {
+  const dateLabel = formatSaleDate(new Date());
+
+  const [emailResult, cloudResult] = await Promise.allSettled([
+    sendSaleEmail({
+      tableLabel,
+      dateLabel,
+      items,
+      itemCount,
+      total,
+      paymentMethod,
+    }),
+    saveSaleToFirestore({
+      destinationId,
+      tableLabel,
+      items,
+      itemCount,
+      total,
+      paymentMethod,
+      dateLabel,
+    }),
+  ]);
+
+  const emailSent = emailResult.status === "fulfilled";
+  const savedInCloud =
+    cloudResult.status === "fulfilled" && cloudResult.value === true;
+
+  return {
+    ok: emailSent || savedInCloud,
+    emailSent,
+    savedInCloud,
+    destinationId,
+    tableLabel,
+    items,
+    itemCount,
+    total,
+    paymentMethod,
+    dateLabel,
+  };
+}

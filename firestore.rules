@@ -1,0 +1,402 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {uid}
+// Fields:
+//   - uid: string (required, must match document ID, 1..128 chars, immutable)
+//   - email: string (required, valid email, <= 150 chars)
+//   - displayName: string | null (optional, 0..120 chars when string)
+//   - photoURL: string | null (optional, 1..500 chars when string)
+//   - role: string (required, 'cliente' | 'administrador' | 'desarrollador')
+//   - active: bool (required)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Collection: menu_items
+// Document ID: auto-generated or slug string
+// Fields:
+//   - code: string (required, 1..20 chars)
+//   - name: string (required, 1..120 chars)
+//   - category: string (required, 1..60 chars)
+//   - categoryLabel: string (required, 1..80 chars)
+//   - description: string (required, 0..1000 chars)
+//   - price: string (required, 1..100 chars)
+//   - variants: list | null (optional, max 20 items)
+//   - image: string (required, 1..500 chars)
+//   - tags: list (optional, max 20 items)
+//   - featured: bool (required)
+//   - isActive: bool (required)
+//   - sortOrder: number (required, 0..10000)
+//   - updatedAt: timestamp (optional)
+//
+// Collection: settings
+// Document ID: "loyalty" (or config docId)
+// Fields:
+//   - stampsRequired: number (required, 1..100)
+//   - rewardTitle: string (required, 1..200 chars)
+//   - updatedAt: timestamp (optional)
+//
+// Collection: loyalty_customers
+// Document ID: auto-generated
+// Fields:
+//   - cardCode: string (required, 3..30 chars, immutable for non-admins)
+//   - uid: string | null (optional, 1..128 chars when string)
+//   - photoURL: string | null (optional, 1..500 chars when string)
+//   - name: string (required, 2..100 chars)
+//   - email: string (required, valid email, <= 150 chars)
+//   - phone: string (required, 0..30 chars)
+//   - acceptsPromos: bool (required)
+//   - stampsCount: int (required, >= 0, must be 0 on public/cliente create)
+//   - totalOrders: int (required, >= 0, must be 0 on public/cliente create)
+//   - rewardsAvailable: int (required, >= 0, must be 0 on public/cliente create)
+//   - rewardsRedeemed: int (required, >= 0, must be 0 on public/cliente create)
+//   - createdAt: timestamp (required on create, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Subcollection: loyalty_customers/{customerId}/events
+// Document ID: auto-generated
+// Fields:
+//   - type: string (required, 'stamp' or 'redeem')
+//   - delta: int (required, 1 or -1)
+//   - unlockedReward: bool (optional)
+//   - adminUid: string (required, 1..128 chars)
+//   - createdAt: timestamp (required)
+//
+// Collection: admins
+// Document ID: {uid}
+// Fields:
+//   - active: bool (required)
+//
+// Collection: sales
+// Document ID: auto-generated
+// Fields:
+//   - destinationId: string (required, 1..40 chars)
+//   - tableLabel: string (required, 1..60 chars)
+//   - items: list (required, 1..100 items)
+//   - itemCount: int (required, >= 1)
+//   - total: number (required, >= 0)
+//   - paymentMethod: string (required, 1..40 chars)
+//   - dateLabel: string (required, 1..80 chars)
+//   - createdByUid: string (required, 1..128 chars, must match request.auth.uid on create)
+//   - createdByEmail: string (required, 0..150 chars)
+//   - createdAt: timestamp (required)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isDeveloper() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'desarrollador';
+    }
+
+    function isAdminOrDev() {
+      return isDeveloper()
+        || (
+          isAuthenticated()
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'administrador'
+        )
+        || (
+          isAuthenticated()
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+        );
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 150
+        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidOptionalStringOrNull(data, field, minLen, maxLen) {
+      return !(field in data)
+        || data[field] == null
+        || validStringLength(data[field], minLen, maxLen);
+    }
+
+    function isValidList(list, maxSize) {
+      return list is list && list.size() <= maxSize;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data, uid) {
+      return hasOnlyAllowedFields(data, [
+          'uid', 'email', 'displayName', 'photoURL',
+          'role', 'active', 'createdAt', 'updatedAt'
+        ])
+        && hasRequiredFields(data, [
+          'uid', 'email', 'role', 'active', 'createdAt', 'updatedAt'
+        ])
+        && validStringLength(data.uid, 1, 128)
+        && data.uid == uid
+        && isValidEmail(data.email)
+        && isValidOptionalStringOrNull(data, 'displayName', 0, 120)
+        && isValidOptionalStringOrNull(data, 'photoURL', 1, 500)
+        && data.role in ['cliente', 'administrador', 'desarrollador']
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminDoc(data) {
+      return hasOnlyAllowedFields(data, ['active'])
+        && hasRequiredFields(data, ['active'])
+        && data.active is bool;
+    }
+
+    function isValidMenuItem(data) {
+      return hasOnlyAllowedFields(data, [
+          'code', 'name', 'category', 'categoryLabel', 'description',
+          'price', 'variants', 'image', 'tags', 'featured', 'isActive',
+          'sortOrder', 'updatedAt'
+        ])
+        && hasRequiredFields(data, [
+          'code', 'name', 'category', 'categoryLabel', 'description',
+          'price', 'image', 'featured', 'isActive', 'sortOrder'
+        ])
+        && validStringLength(data.code, 1, 20)
+        && validStringLength(data.name, 1, 120)
+        && validStringLength(data.category, 1, 60)
+        && validStringLength(data.categoryLabel, 1, 80)
+        && validStringLength(data.description, 0, 1000)
+        && validStringLength(data.price, 1, 100)
+        && validStringLength(data.image, 1, 500)
+        && (!('variants' in data) || data.variants == null || isValidList(data.variants, 20))
+        && (!('tags' in data) || isValidList(data.tags, 20))
+        && data.featured is bool
+        && data.isActive is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidLoyaltySettings(data) {
+      return hasOnlyAllowedFields(data, ['stampsRequired', 'rewardTitle', 'updatedAt'])
+        && hasRequiredFields(data, ['stampsRequired', 'rewardTitle'])
+        && data.stampsRequired is number
+        && data.stampsRequired >= 1
+        && data.stampsRequired <= 100
+        && validStringLength(data.rewardTitle, 1, 200)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidLoyaltyCustomer(data) {
+      return hasOnlyAllowedFields(data, [
+          'cardCode', 'uid', 'photoURL', 'name', 'email', 'phone',
+          'acceptsPromos', 'stampsCount', 'totalOrders',
+          'rewardsAvailable', 'rewardsRedeemed', 'createdAt', 'updatedAt'
+        ])
+        && hasRequiredFields(data, [
+          'cardCode', 'name', 'email', 'phone', 'acceptsPromos',
+          'stampsCount', 'totalOrders', 'rewardsAvailable', 'rewardsRedeemed'
+        ])
+        && validStringLength(data.cardCode, 3, 30)
+        && isValidOptionalStringOrNull(data, 'uid', 1, 128)
+        && isValidOptionalStringOrNull(data, 'photoURL', 1, 500)
+        && validStringLength(data.name, 2, 100)
+        && isValidEmail(data.email)
+        && validStringLength(data.phone, 0, 30)
+        && data.acceptsPromos is bool
+        && data.stampsCount is int && data.stampsCount >= 0 && data.stampsCount <= 1000
+        && data.totalOrders is int && data.totalOrders >= 0 && data.totalOrders <= 1000000
+        && data.rewardsAvailable is int && data.rewardsAvailable >= 0 && data.rewardsAvailable <= 10000
+        && data.rewardsRedeemed is int && data.rewardsRedeemed >= 0 && data.rewardsRedeemed <= 100000
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function hasInitialZeroCounters(data) {
+      return data.stampsCount == 0
+        && data.totalOrders == 0
+        && data.rewardsAvailable == 0
+        && data.rewardsRedeemed == 0;
+    }
+
+    function isValidLoyaltyEvent(data) {
+      return hasOnlyAllowedFields(data, [
+          'type', 'delta', 'unlockedReward', 'adminUid', 'createdAt'
+        ])
+        && hasRequiredFields(data, ['type', 'delta', 'adminUid', 'createdAt'])
+        && data.type in ['stamp', 'redeem']
+        && data.delta is int && (data.delta == 1 || data.delta == -1)
+        && (!('unlockedReward' in data) || data.unlockedReward is bool)
+        && validStringLength(data.adminUid, 1, 128)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSale(data) {
+      return hasOnlyAllowedFields(data, [
+          'destinationId', 'tableLabel', 'items', 'itemCount', 'total',
+          'paymentMethod', 'dateLabel', 'createdByUid', 'createdByEmail',
+          'createdAt'
+        ])
+        && hasRequiredFields(data, [
+          'destinationId', 'tableLabel', 'items', 'itemCount', 'total',
+          'paymentMethod', 'dateLabel', 'createdByUid', 'createdByEmail',
+          'createdAt'
+        ])
+        && validStringLength(data.destinationId, 1, 40)
+        && validStringLength(data.tableLabel, 1, 60)
+        && isValidList(data.items, 100) && data.items.size() >= 1
+        && data.itemCount is int && data.itemCount >= 1
+        && data.total is number && data.total >= 0
+        && validStringLength(data.paymentMethod, 1, 40)
+        && validStringLength(data.dateLabel, 1, 80)
+        && validStringLength(data.createdByUid, 1, 128)
+        && validStringLength(data.createdByEmail, 0, 150)
+        && data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Perfiles de usuario y control de roles ('cliente', 'administrador', 'desarrollador')
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isDeveloper();
+
+      allow create: if isValidUser(request.resource.data, uid)
+        && (
+          isDeveloper()
+          || (
+            isOwner(uid)
+            && request.resource.data.role == 'cliente'
+            && request.resource.data.active == true
+          )
+        );
+
+      allow update: if isValidUser(request.resource.data, uid)
+        && areImmutableFieldsUnchanged(['uid', 'createdAt'])
+        && (
+          isDeveloper()
+          || (
+            isOwner(uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'displayName', 'photoURL', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isDeveloper();
+    }
+
+    // Catálogo público (lectura pública, escritura exclusiva de administradores o desarrolladores)
+    match /menu_items/{itemId} {
+      allow read: if true;
+      allow create, update: if isAdminOrDev() && isValidMenuItem(request.resource.data);
+      allow delete: if isAdminOrDev();
+    }
+
+    // Configuración global del programa de fidelización
+    match /settings/{docId} {
+      allow read: if true;
+      allow create, update: if isAdminOrDev() && isValidLoyaltySettings(request.resource.data);
+      allow delete: if isAdminOrDev();
+    }
+
+    // Clientes y tarjetas de fidelización
+    match /loyalty_customers/{customerId} {
+      // Permite consultar tarjeta por código/email/teléfono o listar desde el panel admin
+      allow read: if true;
+
+      // Admins/devs pueden registrar clientes con beneficios iniciales válidos;
+      // inscripción pública o de cliente exige contadores en 0 y sin suplantar UID
+      allow create: if isValidLoyaltyCustomer(request.resource.data)
+        && (
+          isAdminOrDev()
+          || (
+            hasInitialZeroCounters(request.resource.data)
+            && (
+              (isAuthenticated() && request.resource.data.uid == request.auth.uid)
+              || (!isAuthenticated() && (!('uid' in request.resource.data) || request.resource.data.uid == null))
+            )
+          )
+        );
+
+      // Admins/devs tienen control total; usuarios autenticados pueden vincular su propio UID por email coincidente
+      allow update: if isValidLoyaltyCustomer(request.resource.data)
+        && areImmutableFieldsUnchanged(['createdAt'])
+        && (
+          isAdminOrDev()
+          || (
+            isAuthenticated()
+            && request.resource.data.uid == request.auth.uid
+            && resource.data.email == request.auth.token.email
+            && (!('uid' in resource.data) || resource.data.uid == null || resource.data.uid == request.auth.uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'photoURL', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdminOrDev();
+
+      // Historial de sellos y canjes
+      match /events/{eventId} {
+        allow read: if true;
+        allow create, update: if isAdminOrDev() && isValidLoyaltyEvent(request.resource.data);
+        allow delete: if isAdminOrDev();
+      }
+    }
+
+    // Lista legacy de administradores: cada usuario puede verificar su propio UID; desarrolladores tienen control total
+    match /admins/{uid} {
+      allow read: if isOwner(uid) || isDeveloper();
+      allow create, update: if isDeveloper() && isValidAdminDoc(request.resource.data);
+      allow delete: if isDeveloper();
+    }
+
+    // Registro de ventas finalizadas ("Pago en Caja")
+    match /sales/{saleId} {
+      allow read: if isAdminOrDev();
+      allow create: if isAdminOrDev()
+        && isValidSale(request.resource.data)
+        && request.resource.data.createdByUid == request.auth.uid;
+      allow update: if false;
+      allow delete: if isDeveloper();
+    }
+
+    // Denegación por defecto para cualquier otra ruta
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

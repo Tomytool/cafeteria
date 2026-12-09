@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 
-export function Navbar() {
+export function Navbar({
+  cartCount = 0,
+  onOpenCart,
+  canAccessAdmin = false,
+}) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -12,12 +16,21 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMobileMenuOpen]);
 
+  const handleGoToFooter = (event) => {
+    event.preventDefault();
+    setIsMobileMenuOpen(false);
+    document.getElementById("contacto")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
   return (
     <header className="sticky top-0 z-40 w-full bg-background/92 backdrop-blur-md border-b border-border/70 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-24 flex items-center justify-between gap-6">
         {/* Logo oficial Terránea */}
         <a
-          href="#"
+          href="#/"
           aria-label="Terránea Coffee Bar and Ceramics — Inicio"
           className="inline-flex items-center py-1.5 px-1 -ml-1 rounded-xl shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
@@ -33,34 +46,85 @@ export function Navbar() {
         {/* Navegación Desktop */}
         <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-8">
           <a
-            href="#menu"
+            href="#/"
             className="py-2 text-sm font-medium text-foreground/85 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
           >
             Carta de Cafés
           </a>
           <a
-            href="#nosotros"
+            href="#/fidelizacion"
+            className="py-2 text-sm font-medium text-foreground/85 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+          >
+            Club Terránea
+          </a>
+          <a
+            href="#/nosotros"
             className="py-2 text-sm font-medium text-foreground/85 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
           >
             Nosotros &amp; Mapa
           </a>
           <a
             href="#contacto"
+            onClick={handleGoToFooter}
             className="py-2 text-sm font-medium text-foreground/85 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
           >
             Horarios &amp; Local
           </a>
+          {canAccessAdmin && (
+            <a
+              href="#/admin"
+              className="py-1.5 px-3.5 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs font-semibold text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Panel Admin
+            </a>
+          )}
+          {onOpenCart && (
+            <button
+              type="button"
+              onClick={onOpenCart}
+              aria-label={`Ver carrito de pedido (${cartCount} productos)`}
+              className="relative min-h-[40px] inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+              Pedido
+              {cartCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-background text-primary text-[11px] font-bold tabular-nums leading-none">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          )}
         </nav>
 
-        {/* Botón menú móvil */}
-        <button
-          type="button"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-expanded={isMobileMenuOpen}
-          aria-controls="mobile-nav-menu"
-          aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
-          className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-foreground/85 hover:text-primary hover:bg-surface-elevated transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
+        {/* Botón carrito móvil + menú móvil */}
+        <div className="md:hidden flex items-center gap-2">
+          {onOpenCart && (
+            <button
+              type="button"
+              onClick={onOpenCart}
+              aria-label={`Ver pedido (${cartCount} productos)`}
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-full bg-primary text-primary-foreground text-xs font-bold cursor-pointer"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+              <span className="tabular-nums">{cartCount}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-foreground/85 hover:text-primary hover:bg-surface-elevated transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             {isMobileMenuOpen ? (
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -69,6 +133,7 @@ export function Navbar() {
             )}
           </svg>
         </button>
+        </div>
       </div>
 
       {/* Menú móvil desplegable */}
@@ -79,14 +144,21 @@ export function Navbar() {
           className="md:hidden bg-surface border-b border-border px-4 pt-2 pb-6 space-y-1"
         >
           <a
-            href="#menu"
+            href="#/"
             onClick={() => setIsMobileMenuOpen(false)}
             className="flex items-center min-h-[44px] px-2 rounded-lg text-base font-medium text-foreground/90 hover:text-primary hover:bg-surface-elevated"
           >
             Carta de Cafés
           </a>
           <a
-            href="#nosotros"
+            href="#/fidelizacion"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center min-h-[44px] px-2 rounded-lg text-base font-medium text-foreground/90 hover:text-primary hover:bg-surface-elevated"
+          >
+            Club Terránea
+          </a>
+          <a
+            href="#/nosotros"
             onClick={() => setIsMobileMenuOpen(false)}
             className="flex items-center min-h-[44px] px-2 rounded-lg text-base font-medium text-foreground/90 hover:text-primary hover:bg-surface-elevated"
           >
@@ -94,11 +166,20 @@ export function Navbar() {
           </a>
           <a
             href="#contacto"
-            onClick={() => setIsMobileMenuOpen(false)}
+            onClick={handleGoToFooter}
             className="flex items-center min-h-[44px] px-2 rounded-lg text-base font-medium text-foreground/90 hover:text-primary hover:bg-surface-elevated"
           >
             Horarios &amp; Local
           </a>
+          {canAccessAdmin && (
+            <a
+              href="#/admin"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center min-h-[44px] px-2 rounded-lg text-base font-semibold text-primary hover:bg-surface-elevated"
+            >
+              Panel Admin
+            </a>
+          )}
         </nav>
       )}
     </header>

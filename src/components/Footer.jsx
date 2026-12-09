@@ -1,14 +1,50 @@
 import { useState } from "react";
 
-export function Footer() {
+export function Footer({ canAccessAdmin = false }) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubscribe = (event) => {
+  const handleSubscribe = async (event) => {
     event.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail("");
+    const cleanEmail = email.trim();
+    if (!cleanEmail) return;
+
+    setError("");
+    setSubmitting(true);
+
+    try {
+      const response = await fetch(
+        "https://formsubmit.co/ajax/terranea.cl@gmail.com",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            email: cleanEmail,
+            _subject: "Nueva suscripción al Club de Café — Terránea",
+            _template: "table",
+            origen: "Formulario Club de Café (Footer Web)",
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("No se pudo enviar la suscripción.");
+      }
+
+      setSubscribed(true);
+      setEmail("");
+    } catch {
+      setError(
+        "No pudimos enviar tu correo ahora. Intenta nuevamente o escríbenos directo a terranea.cl@gmail.com."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -36,7 +72,7 @@ export function Footer() {
             </p>
             <div className="flex items-center gap-2.5 pt-1">
               <a
-                href="#contacto"
+                href="https://www.instagram.com/terranea_coffeebar/"
                 aria-label="Visítanos en Instagram"
                 className="w-11 h-11 rounded-full bg-surface-elevated border border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors flex items-center justify-center text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
@@ -46,7 +82,7 @@ export function Footer() {
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                 </svg>
               </a>
-              <a
+              {/* <a
                 href="#contacto"
                 aria-label="Visítanos en Facebook"
                 className="w-11 h-11 rounded-full bg-surface-elevated border border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors flex items-center justify-center text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -56,14 +92,14 @@ export function Footer() {
                 </svg>
               </a>
               <a
-                href="#contacto"
+                href="https://wa.me/56932360880"
                 aria-label="Escríbenos por WhatsApp"
                 className="w-11 h-11 rounded-full bg-surface-elevated border border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors flex items-center justify-center text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
                 </svg>
-              </a>
+              </a> */}
             </div>
           </div>
 
@@ -100,10 +136,10 @@ export function Footer() {
             </p>
             <p className="text-xs text-muted-foreground mt-3 space-y-1">
               <span className="block">
-                <strong className="text-foreground">Contacto:</strong> contacto@terraneacoffee.cl
+                <strong className="text-foreground">Contacto:</strong> terranea.cl@gmail.com
               </span>
               <span className="block">
-                <strong className="text-foreground">Teléfono:</strong> +56 2 2840 9100
+                <strong className="text-foreground">WhatsApp:</strong> +56 9 3236 0880
               </span>
             </p>
           </div>
@@ -124,26 +160,34 @@ export function Footer() {
                 ¡Te sumaste al Club de Café! Pronto recibirás novedades de nuestros tuestes.
               </p>
             ) : (
-              <form onSubmit={handleSubscribe} className="flex gap-2">
-                <label htmlFor="newsletter-email" className="sr-only">
-                  Correo electrónico
-                </label>
-                <input
-                  id="newsletter-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Tu correo..."
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-input border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
-                />
-                <button
-                  type="submit"
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-                >
-                  Unirme
-                </button>
+              <form onSubmit={handleSubscribe} className="space-y-2">
+                <div className="flex gap-2">
+                  <label htmlFor="newsletter-email" className="sr-only">
+                    Correo electrónico
+                  </label>
+                  <input
+                    id="newsletter-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Tu correo..."
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-input border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs font-bold transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                  >
+                    {submitting ? "Enviando..." : "Unirme"}
+                  </button>
+                </div>
+                {error && (
+                  <p role="alert" className="text-[11px] text-red-300">
+                    {error}
+                  </p>
+                )}
               </form>
             )}
           </div>
@@ -159,9 +203,14 @@ export function Footer() {
             <a href="#contacto" className="hover:text-primary transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               Privacidad
             </a>
-            <a href="#nosotros" className="hover:text-primary transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <a href="#/nosotros" className="hover:text-primary transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               Sostenibilidad
             </a>
+            {canAccessAdmin && (
+              <a href="#/admin" className="hover:text-primary transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                Admin
+              </a>
+            )}
           </div>
         </div>
       </div>

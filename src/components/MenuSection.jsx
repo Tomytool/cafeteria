@@ -1,19 +1,11 @@
-import { useState } from "react";
-import { menuCategories, products } from "../data/products";
+import { useEffect, useState } from "react";
+import { menuCategories, products as fallbackProducts } from "../data/products";
+import { subscribeMenuItems } from "../services/menuService";
+import { ORDER_DESTINATIONS } from "../utils/orderUtils";
 import { CategorySelector } from "./CategorySelector";
 import { MenuToolbar } from "./MenuToolbar";
 import { ProductCard } from "./ProductCard";
 import { ProductListItem } from "./ProductListItem";
-
-const CATEGORY_COUNTS = {
-  todos: products.length,
-  ...Object.fromEntries(
-    menuCategories.map((cat) => [
-      cat.id,
-      products.filter((p) => p.category === cat.id).length,
-    ])
-  ),
-};
 
 function matchesProduct(item, activeCategory, onlyVegan, normalizedQuery) {
   if (activeCategory !== "todos" && item.category !== activeCategory) {
@@ -28,7 +20,7 @@ function matchesProduct(item, activeCategory, onlyVegan, normalizedQuery) {
   return searchable.includes(normalizedQuery);
 }
 
-function CategoryGroup({ category, items, viewMode }) {
+function CategoryGroup({ category, items, viewMode, onAddToCart }) {
   return (
     <div className="space-y-6 menu-category-group">
       {/* Cabecera de categoría */}
@@ -56,15 +48,17 @@ function CategoryGroup({ category, items, viewMode }) {
               key={product.id}
               product={product}
               showThumbnail
+              onAddToCart={onAddToCart}
             />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {items.map((product) => (
             <ProductCard
               key={product.id}
               product={product}
+              onAddToCart={onAddToCart}
             />
           ))}
         </div>
@@ -73,14 +67,43 @@ function CategoryGroup({ category, items, viewMode }) {
   );
 }
 
-export function MenuSection() {
+export function MenuSection({
+  canManageOrders = false,
+  activeDestination,
+  onChangeDestination,
+  onAddToCart,
+  totalCartItems = 0,
+  onOpenCart,
+}) {
+  const [items, setItems] = useState(fallbackProducts);
   const [activeCategory, setActiveCategory] = useState("todos");
   const [searchQuery, setSearchQuery] = useState("");
   const [onlyVegan, setOnlyVegan] = useState(false);
   const [viewMode, setViewMode] = useState("cards");
 
+  useEffect(() => {
+    const unsubscribe = subscribeMenuItems({
+      includeInactive: false,
+      useFallbackOnEmpty: true,
+      onData: (liveItems) => {
+        setItems(liveItems);
+      },
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const categoryCounts = {
+    todos: items.length,
+    ...Object.fromEntries(
+      menuCategories.map((cat) => [
+        cat.id,
+        items.filter((p) => p.category === cat.id).length,
+      ])
+    ),
+  };
+
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredProducts = products.filter((item) =>
+  const filteredProducts = items.filter((item) =>
     matchesProduct(item, activeCategory, onlyVegan, normalizedQuery)
   );
 
@@ -133,10 +156,58 @@ export function MenuSection() {
           onViewModeChange={setViewMode}
         />
 
+        {/* Selector de Mesa / Para llevar (solo Administrador y Desarrollador) */}
+        {canManageOrders && (
+          <div className="mb-8 rounded-2xl bg-surface border border-border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
+              <span className="font-subtitle text-xs uppercase tracking-widest text-primary shrink-0">
+                Destino del Pedido:
+              </span>
+              <div
+                role="group"
+                aria-label="Seleccionar mesa o para llevar"
+                className="flex flex-wrap gap-1.5"
+              >
+                {ORDER_DESTINATIONS.map((dest) => {
+                  const isSelected = activeDestination === dest.id;
+                  return (
+                    <button
+                      key={dest.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => onChangeDestination(dest.id)}
+                      className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        isSelected
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-surface-elevated border border-border text-foreground/85 hover:border-primary/60"
+                      }`}
+                    >
+                      {dest.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenCart}
+              className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full bg-surface-elevated border border-primary/60 hover:bg-obsidian-700 text-xs sm:text-sm font-bold text-primary cursor-pointer shrink-0"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+              Ver Pedido ({totalCartItems})
+            </button>
+          </div>
+        )}
+
         {/* Selector de categorías (carrusel visual <= 740px / pills > 740px) */}
         <CategorySelector
           categories={menuCategories}
-          counts={CATEGORY_COUNTS}
+          counts={categoryCounts}
           activeCategory={activeCategory}
           onSelectCategory={setActiveCategory}
         />
@@ -178,12 +249,13 @@ export function MenuSection() {
           </div>
         ) : (
           <div className="space-y-14 sm:space-y-16">
-            {groupedCategories.map(({ category, items }) => (
+            {groupedCategories.map(({ category, items: groupItems }) => (
               <CategoryGroup
                 key={category.id}
                 category={category}
-                items={items}
+                items={groupItems}
                 viewMode={viewMode}
+                onAddToCart={onAddToCart}
               />
             ))}
           </div>

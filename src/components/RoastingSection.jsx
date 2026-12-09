@@ -1,6 +1,6 @@
 export function RoastingSection() {
   return (
-    <section id="nosotros" className="py-20 sm:py-28 bg-surface border-y border-border/80 relative">
+    <section id="nosotros" className="pt-8 pb-20 sm:pt-12 sm:pb-28 bg-surface relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Bloque Historia, Ubicación y Mapa */}
         <div className="rounded-3xl bg-background border border-border p-6 sm:p-10 lg:p-12 space-y-10">
@@ -38,7 +38,7 @@ export function RoastingSection() {
                 height={1020}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-80 sm:h-96 object-cover object-[50%_42%] motion-safe:hover:scale-105 motion-safe:transition-transform motion-safe:duration-500"
+                className="w-full aspect-[3/4] object-cover object-center motion-safe:hover:scale-105 motion-safe:transition-transform motion-safe:duration-500"
               />
             </div>
           </div>

@@ -6,6 +6,20 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   base: './',
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+            return 'vendor-firebase'
+          }
+          if (id.includes('node_modules/react')) {
+            return 'vendor-react'
+          }
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),

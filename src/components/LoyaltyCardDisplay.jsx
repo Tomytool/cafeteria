@@ -34,7 +34,7 @@ export function LoyaltyCardDisplay({
             />
           )}
           <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-obsidian-950 text-oak-300 text-[11px] font-semibold tracking-wider uppercase">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-obsidian-950 text-oak-300 text-[12px] font-semibold tracking-wider uppercase">
               Club Terránea · Tarjeta Digital
             </span>
             <h3 className="font-display text-2xl sm:text-3xl uppercase tracking-wide text-card-foreground">
@@ -60,7 +60,7 @@ export function LoyaltyCardDisplay({
             className="w-44 h-44 sm:w-36 sm:h-36"
             title={`Código QR tarjeta ${customer.cardCode}`}
           />
-          <span className="text-xs sm:text-[11px] font-mono font-semibold text-card-muted">
+          <span className="text-xs sm:text-[12px] font-mono font-semibold text-card-muted">
             Muestra en caja
           </span>
         </div>
@@ -133,7 +133,7 @@ export function LoyaltyCardDisplay({
                   className="w-full flex-1 min-h-0"
                 />
                 <span
-                  className={`text-[10px] font-mono font-bold leading-none mt-0.5 tabular-nums ${
+                  className={`text-[11px] font-mono font-bold leading-none mt-0.5 tabular-nums ${
                     filled ? "text-card-foreground" : "text-card-muted"
                   }`}
                 >

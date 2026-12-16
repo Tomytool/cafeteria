@@ -122,7 +122,7 @@ export function Navbar({
               </svg>
               Pedido
               {cartCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-background text-primary text-[11px] font-bold tabular-nums leading-none">
+                <span className="px-1.5 py-0.5 rounded-full bg-background text-primary text-[12px] font-bold tabular-nums leading-none">
                   {cartCount}
                 </span>
               )}

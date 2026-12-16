@@ -168,7 +168,7 @@ export function CartDrawer({
 
         {/* Selector de mesa activa para próximos productos */}
         <div className="px-5 py-3 bg-surface-elevated/70 border-b border-border space-y-2">
-          <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="block text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
             Agregando productos para:
           </span>
           <div

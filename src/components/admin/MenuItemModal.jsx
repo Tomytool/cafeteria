@@ -163,7 +163,7 @@ export function MenuItemModal({
             </div>
             <div>
               <label htmlFor="item-code" className="block text-foreground/90 mb-1 font-medium">
-                Código {!isEditing && <span className="text-[11px] text-primary">(Auto)</span>}
+                Código {!isEditing && <span className="text-[12px] text-primary">(Auto)</span>}
               </label>
               <input
                 id="item-code"

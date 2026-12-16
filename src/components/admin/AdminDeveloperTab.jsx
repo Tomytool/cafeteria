@@ -150,7 +150,7 @@ export function AdminDeveloperTab({ currentUid }) {
                   >
                     {day.label}
                   </label>
-                  <label className="inline-flex items-center gap-1.5 text-[11px] text-foreground/85 cursor-pointer shrink-0">
+                  <label className="inline-flex items-center gap-1.5 text-[12px] text-foreground/85 cursor-pointer shrink-0">
                     <input
                       type="checkbox"
                       checked={isVisible}
@@ -255,12 +255,12 @@ export function AdminDeveloperTab({ currentUid }) {
                         {u.displayName || "Sin nombre"}
                       </h4>
                       {isSelf && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/20 text-primary border border-primary/40">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/20 text-primary border border-primary/40">
                           Tú
                         </span>
                       )}
                       {!active && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-950/60 text-red-200 border border-red-500/40">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-950/60 text-red-200 border border-red-500/40">
                           Suspendido
                         </span>
                       )}
@@ -268,7 +268,7 @@ export function AdminDeveloperTab({ currentUid }) {
                     <p className="text-xs text-muted-foreground truncate">
                       {u.email}
                     </p>
-                    <p className="text-[11px] font-mono text-muted-foreground/70 truncate">
+                    <p className="text-[12px] font-mono text-muted-foreground/70 truncate">
                       UID: {u.id}
                     </p>
                   </div>

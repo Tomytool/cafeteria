@@ -55,7 +55,7 @@ export function ProductCard({ product, showCode = false, onAddToCart }) {
         {/* Código de producto (solo admin/desarrollador) */}
         {showCode && (
           <div className="absolute top-2 left-2">
-            <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-background/82 text-foreground border border-foreground/15 backdrop-blur-sm">
+            <span className="px-2 py-0.5 rounded-md text-[12px] font-mono font-semibold bg-background/82 text-foreground border border-foreground/15 backdrop-blur-sm">
               {product.code}
             </span>
           </div>
@@ -68,7 +68,7 @@ export function ProductCard({ product, showCode = false, onAddToCart }) {
           <h4 className="font-display font-normal text-[26px] uppercase tracking-wide text-card-foreground leading-[1.08]">
             {product.name}
           </h4>
-          <p className="text-[15px] text-card-muted leading-[1.25] line-clamp-2">
+          <p className="text-[16px] text-card-muted leading-[1.25] line-clamp-2">
             {product.description}
           </p>
         </div>
@@ -91,7 +91,7 @@ export function ProductCard({ product, showCode = false, onAddToCart }) {
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => setSelectedVariantIdx(idx)}
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                        className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${
                           isSelected
                             ? "bg-obsidian-950 text-oak-300"
                             : "text-card-muted hover:text-card-foreground"
@@ -102,7 +102,7 @@ export function ProductCard({ product, showCode = false, onAddToCart }) {
                     );
                   })}
                 </div>
-                <span className="block text-[22px] font-bold text-oak-700 tabular-nums leading-none">
+                <span className="block text-[23px] font-bold text-oak-700 tabular-nums leading-none">
                   {displayPrice}
                 </span>
               </div>
@@ -113,10 +113,10 @@ export function ProductCard({ product, showCode = false, onAddToCart }) {
                     key={variant.label}
                     className="inline-flex items-baseline gap-1"
                   >
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-card-muted">
+                    <span className="text-[12px] font-semibold uppercase tracking-wider text-card-muted">
                       {variant.label}
                     </span>
-                    <span className="text-[22px] font-bold text-oak-700 tabular-nums leading-none">
+                    <span className="text-[23px] font-bold text-oak-700 tabular-nums leading-none">
                       {variant.price}
                     </span>
                   </div>
@@ -124,7 +124,7 @@ export function ProductCard({ product, showCode = false, onAddToCart }) {
               </div>
             )
           ) : (
-            <span className="block text-[22px] font-bold text-card-foreground tabular-nums leading-none tracking-tight">
+            <span className="block text-[23px] font-bold text-card-foreground tabular-nums leading-none tracking-tight">
               {displayPrice}
             </span>
           )}

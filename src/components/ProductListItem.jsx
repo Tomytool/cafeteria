@@ -60,7 +60,7 @@ export function ProductListItem({
               return (
                 <span
                   key={tag}
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-medium border ${
                     isVegan
                       ? "bg-matcha-950 border-matcha-500/50 text-matcha-300"
                       : "bg-surface-elevated border-border text-primary"
@@ -82,7 +82,7 @@ export function ProductListItem({
                   type="button"
                   aria-pressed={idx === selectedVariantIdx}
                   onClick={() => setSelectedVariantIdx(idx)}
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
+                  className={`px-2 py-0.5 rounded-full text-[12px] font-semibold border cursor-pointer ${
                     idx === selectedVariantIdx
                       ? "bg-primary text-primary-foreground border-primary"
                       : "bg-surface-elevated text-muted-foreground border-border"

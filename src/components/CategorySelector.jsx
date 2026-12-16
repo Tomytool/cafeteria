@@ -142,7 +142,7 @@ export function CategorySelector({ categories, counts, activeCategory, onSelectC
 
                 {/* Badge de conteo */}
                 <span
-                  className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums backdrop-blur-sm ${
+                  className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[12px] font-bold tabular-nums backdrop-blur-sm ${
                     isSelected
                       ? "bg-primary text-primary-foreground"
                       : "bg-black/70 text-foreground border border-foreground/15"
@@ -156,7 +156,7 @@ export function CategorySelector({ categories, counts, activeCategory, onSelectC
                   <span className="font-display font-normal text-lg uppercase tracking-wide text-foreground block leading-tight">
                     {label}
                   </span>
-                  <span className="text-[11px] text-primary font-medium">
+                  <span className="text-[12px] text-primary font-medium">
                     {isSelected ? "Mostrando ahora" : "Toca para filtrar"}
                   </span>
                 </div>

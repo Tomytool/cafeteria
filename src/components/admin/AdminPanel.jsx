@@ -95,7 +95,7 @@ export default function AdminPanel({ initialCardCode = "" }) {
                   Panel de Gestión
                 </span>
                 {authState.isAdmin && (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/20 text-primary border border-primary/40">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary/20 text-primary border border-primary/40">
                     Rol: {authState.role}
                   </span>
                 )}
@@ -192,7 +192,7 @@ export default function AdminPanel({ initialCardCode = "" }) {
 
                 <div className="relative flex items-center py-1">
                   <div className="grow border-t border-border" />
-                  <span className="mx-3 text-[11px] text-muted-foreground uppercase tracking-wider">
+                  <span className="mx-3 text-[12px] text-muted-foreground uppercase tracking-wider">
                     o con correo
                   </span>
                   <div className="grow border-t border-border" />

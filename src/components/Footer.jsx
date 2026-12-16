@@ -195,7 +195,7 @@ export function Footer({ canAccessAdmin = false }) {
                   </button>
                 </div>
                 {error && (
-                  <p role="alert" className="text-[11px] text-red-300">
+                  <p role="alert" className="text-[12px] text-red-300">
                     {error}
                   </p>
                 )}

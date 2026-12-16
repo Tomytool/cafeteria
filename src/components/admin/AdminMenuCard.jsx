@@ -25,14 +25,14 @@ export function AdminMenuCard({ item, onEdit, onToggleActive, onDelete }) {
         {/* Título, categoría, descripción y valor */}
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-1.5 py-0.5 rounded bg-surface-elevated border border-border text-[10px] font-mono text-primary font-semibold">
+            <span className="px-1.5 py-0.5 rounded bg-surface-elevated border border-border text-[11px] font-mono text-primary font-semibold">
               {item.code}
             </span>
-            <span className="text-[11px] text-muted-foreground uppercase tracking-wider">
+            <span className="text-[12px] text-muted-foreground uppercase tracking-wider">
               {item.categoryLabel}
             </span>
             {!isActive && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-obsidian-800 border border-border text-muted-foreground">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-obsidian-800 border border-border text-muted-foreground">
                 Oculto
               </span>
             )}
@@ -52,7 +52,7 @@ export function AdminMenuCard({ item, onEdit, onToggleActive, onDelete }) {
                 {item.variants.map((variant) => (
                   <span
                     key={variant.label}
-                    className="inline-flex items-baseline gap-1 px-2 py-0.5 rounded-md bg-surface-elevated border border-border text-[11px]"
+                    className="inline-flex items-baseline gap-1 px-2 py-0.5 rounded-md bg-surface-elevated border border-border text-[12px]"
                   >
                     <span className="text-muted-foreground">{variant.label}:</span>
                     <strong className="text-primary tabular-nums">{variant.price}</strong>

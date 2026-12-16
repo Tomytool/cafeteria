@@ -91,7 +91,7 @@ export function CategorySelector({ categories, counts, activeCategory, onSelectC
   };
 
   return (
-    <div className="mb-12">
+    <div className="mb-6 sm:mb-7 md:sticky md:top-20 md:z-30 md:bg-background/95 md:backdrop-blur-md md:py-2.5 md:-mx-2 md:px-2 md:border-b md:border-border/40">
       {/* Carrusel visual de categorías para pantallas <= 740px */}
       <div
         className="category-carousel-mobile -mx-4"
@@ -119,7 +119,7 @@ export function CategorySelector({ categories, counts, activeCategory, onSelectC
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => selectAndCenter(id)}
-                className={`carousel-slide relative shrink-0 w-[72%] max-w-[260px] aspect-[16/10] rounded-2xl overflow-hidden border text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                className={`carousel-slide relative shrink-0 w-[72%] max-w-65 aspect-16/10 rounded-2xl overflow-hidden border text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                   isSelected
                     ? "carousel-slide-active border-primary ring-1 ring-primary/60 shadow-lg shadow-black/50"
                     : "carousel-slide-inactive border-border"
@@ -136,7 +136,7 @@ export function CategorySelector({ categories, counts, activeCategory, onSelectC
                   className="absolute inset-0 w-full h-full object-cover object-center"
                 />
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10"
+                  className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10"
                   aria-hidden="true"
                 />
 
@@ -171,7 +171,7 @@ export function CategorySelector({ categories, counts, activeCategory, onSelectC
             type="button"
             onClick={() => stepCategory(-1)}
             aria-label="Categoría anterior"
-            className="min-w-[44px] min-h-[44px] rounded-full bg-surface-elevated border border-border hover:border-primary/70 text-foreground flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-w-11 min-h-11 rounded-full bg-surface-elevated border border-border hover:border-primary/70 text-foreground flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="m15 18-6-6 6-6" />
@@ -188,7 +188,7 @@ export function CategorySelector({ categories, counts, activeCategory, onSelectC
                   onClick={() => selectAndCenter(id)}
                   aria-label={`Filtrar por ${label}`}
                   aria-pressed={isSelected}
-                  className="min-w-[24px] min-h-[36px] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
+                  className="min-w-6 min-h-9 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
                 >
                   <span
                     className={`block h-2 rounded-full transition-all duration-150 ease-out ${
@@ -204,7 +204,7 @@ export function CategorySelector({ categories, counts, activeCategory, onSelectC
             type="button"
             onClick={() => stepCategory(1)}
             aria-label="Categoría siguiente"
-            className="min-w-[44px] min-h-[44px] rounded-full bg-surface-elevated border border-border hover:border-primary/70 text-foreground flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-w-11 min-h-11 rounded-full bg-surface-elevated border border-border hover:border-primary/70 text-foreground flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="m9 18 6-6-6-6" />
@@ -228,10 +228,10 @@ export function CategorySelector({ categories, counts, activeCategory, onSelectC
               role="tab"
               aria-selected={isSelected}
               onClick={() => onSelectCategory(id)}
-              className={`min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`min-h-11 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isSelected
                   ? "bg-primary text-primary-foreground"
-                  : "bg-surface-elevated text-foreground/85 hover:bg-obsidian-700 border border-border"
+                  : "bg-surface-elevated text-foreground/85 hover:bg-muted border border-border"
               }`}
             >
               {label} <span className="opacity-75 tabular-nums">({count})</span>

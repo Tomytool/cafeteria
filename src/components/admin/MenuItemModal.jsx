@@ -122,7 +122,7 @@ export function MenuItemModal({
           type="button"
           onClick={onClose}
           aria-label="Cerrar modal"
-          className="absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-muted-foreground hover:text-primary hover:bg-surface-elevated cursor-pointer"
+          className="absolute top-4 right-4 min-w-11 min-h-11 flex items-center justify-center rounded-xl text-muted-foreground hover:text-primary hover:bg-surface-elevated cursor-pointer"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M18 6 6 18" />
@@ -158,7 +158,7 @@ export function MenuItemModal({
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                className="w-full min-h-11 px-3.5 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
               />
             </div>
             <div>
@@ -171,7 +171,7 @@ export function MenuItemModal({
                 readOnly={!isEditing}
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
-                className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-border font-mono focus:outline-none ${
+                className={`w-full min-h-11 px-3.5 py-2 rounded-xl border border-border font-mono focus:outline-none ${
                   isEditing
                     ? "bg-input text-foreground focus:border-primary"
                     : "bg-surface-elevated text-primary font-bold cursor-not-allowed"
@@ -202,7 +202,7 @@ export function MenuItemModal({
                       : getNextCorrelativeCode(items, nextCategory),
                   }));
                 }}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                className="w-full min-h-11 px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
               >
                 {menuCategories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -223,7 +223,7 @@ export function MenuItemModal({
                   min={1}
                   value={form.sortOrder}
                   onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                  className="w-full min-h-11 px-3.5 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
             )}
@@ -252,7 +252,7 @@ export function MenuItemModal({
                 onChange={(e) =>
                   setForm({ ...form, hasVariants: e.target.checked })
                 }
-                className="w-4 h-4 accent-[#D6A66C]"
+                className="w-4 h-4 accent-primary"
               />
               Tiene dos tamaños (Simple / Doble)
             </label>
@@ -272,7 +272,7 @@ export function MenuItemModal({
                       setForm({ ...form, simplePrice: e.target.value })
                     }
                     placeholder="$2.300"
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                    className="w-full min-h-10 px-3 py-1.5 rounded-lg bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
@@ -288,7 +288,7 @@ export function MenuItemModal({
                       setForm({ ...form, doublePrice: e.target.value })
                     }
                     placeholder="$2.800"
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                    className="w-full min-h-10 px-3 py-1.5 rounded-lg bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -304,7 +304,7 @@ export function MenuItemModal({
                   value={form.price}
                   onChange={(e) => setForm({ ...form, price: e.target.value })}
                   placeholder="$4.600"
-                  className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                  className="w-full min-h-10 px-3 py-1.5 rounded-lg bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
             )}
@@ -321,7 +321,7 @@ export function MenuItemModal({
                 alt={form.name || "Vista previa"}
                 width={76}
                 height={76}
-                className="w-[76px] h-[76px] rounded-xl object-cover bg-surface-elevated border border-border shrink-0"
+                className="w-19 h-19 rounded-xl object-cover bg-surface-elevated border border-border shrink-0"
               />
               <div className="flex-1 space-y-2 min-w-0">
                 <input
@@ -330,7 +330,7 @@ export function MenuItemModal({
                   value={form.image}
                   onChange={(e) => setForm({ ...form, image: e.target.value })}
                   placeholder="./menu/mocktails/super-tonic.webp"
-                  className="w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-input border border-border text-foreground text-xs font-mono focus:outline-none focus:border-primary"
+                  className="w-full min-h-10 px-3.5 py-2 rounded-xl bg-input border border-border text-foreground text-xs font-mono focus:outline-none focus:border-primary"
                 />
                 <select
                   aria-label="Seleccionar imagen existente del proyecto"
@@ -338,7 +338,7 @@ export function MenuItemModal({
                   onChange={(e) => {
                     if (e.target.value) setForm({ ...form, image: e.target.value });
                   }}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-surface-elevated border border-border text-xs text-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full min-h-9.5 px-3 py-1.5 rounded-xl bg-surface-elevated border border-border text-xs text-muted-foreground focus:outline-none focus:border-primary"
                 >
                   <option value="">O elige una foto ya optimizada del menú...</option>
                   {EXISTING_IMAGES.map((imgPath) => (
@@ -384,7 +384,7 @@ export function MenuItemModal({
               type="checkbox"
               checked={form.isActive}
               onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-              className="w-4 h-4 accent-[#D6A66C]"
+              className="w-4 h-4 accent-primary"
             />
             Mostrar producto en la carta pública
           </label>
@@ -393,14 +393,14 @@ export function MenuItemModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] px-5 py-2 rounded-full bg-surface-elevated border border-border text-foreground text-sm font-semibold hover:bg-obsidian-700 cursor-pointer"
+              className="min-h-11 px-5 py-2 rounded-full bg-surface-elevated border border-border text-foreground text-sm font-semibold hover:bg-obsidian-700 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[44px] px-6 py-2 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-sm font-bold cursor-pointer"
+              className="min-h-11 px-6 py-2 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-sm font-bold cursor-pointer"
             >
               {saving ? "Guardando..." : "Guardar Cambios"}
             </button>

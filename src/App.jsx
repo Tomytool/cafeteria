@@ -12,6 +12,17 @@ import { calculateCartTotals, formatClpPrice } from "./utils/orderUtils";
 const AdminPanel = lazy(() => import("./components/admin/AdminPanel"));
 
 const CART_STORAGE_KEY = "terranea_cart_items";
+const THEME_STORAGE_KEY = "terranea_theme";
+
+function loadInitialTheme() {
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === "light"
+      ? "light"
+      : "dark";
+  } catch {
+    return "dark";
+  }
+}
 
 function loadInitialCart() {
   try {
@@ -36,8 +47,22 @@ export default function App() {
   const [cartItems, setCartItems] = useState(loadInitialCart);
   const [activeDestination, setActiveDestination] = useState("mesa-1");
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [theme, setTheme] = useState(loadInitialTheme);
 
   const canManageOrders = authState.isAdmin;
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("light", theme === "light");
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignorar si storage no está disponible
+    }
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  };
 
   useEffect(() => {
     const unsubscribe = subscribeAdminAuth(setAuthState);
@@ -154,12 +179,14 @@ export default function App() {
           cartCount={totalItems}
           onOpenCart={canManageOrders ? () => setIsCartOpen(true) : undefined}
           canAccessAdmin={canManageOrders}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
         <main className="flex-1">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
             <a
               href="#/"
-              className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs sm:text-sm font-semibold text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-10.5 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs sm:text-sm font-semibold text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               ← Volver al Menú Principal
             </a>
@@ -191,12 +218,14 @@ export default function App() {
           cartCount={totalItems}
           onOpenCart={canManageOrders ? () => setIsCartOpen(true) : undefined}
           canAccessAdmin={canManageOrders}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
         <main className="flex-1 bg-surface border-t border-border/80">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
             <a
               href="#/"
-              className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs sm:text-sm font-semibold text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-10.5 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs sm:text-sm font-semibold text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               ← Volver al Menú Principal
             </a>
@@ -228,6 +257,8 @@ export default function App() {
         cartCount={totalItems}
         onOpenCart={canManageOrders ? () => setIsCartOpen(true) : undefined}
         canAccessAdmin={canManageOrders}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
       {/* Contenido principal */}
@@ -254,7 +285,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setIsCartOpen(true)}
-          className="fixed bottom-5 right-5 z-40 min-h-[48px] px-5 py-3 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm shadow-2xl shadow-black/60 flex items-center gap-2.5 cursor-pointer transition-colors"
+          className="fixed bottom-5 right-5 z-40 min-h-12 px-5 py-3 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm shadow-2xl shadow-black/60 flex items-center gap-2.5 cursor-pointer transition-colors"
         >
           <span>Ver Pedido ({totalItems})</span>
           <span className="px-2 py-0.5 rounded-full bg-background text-primary text-xs font-bold tabular-nums">

@@ -4,6 +4,13 @@ import {
   subscribeAllUsers,
   updateUserRole,
 } from "../../services/authService";
+import {
+  DEFAULT_BUSINESS_HOURS,
+  HOURS_DAYS,
+  subscribeBusinessHours,
+  updateBusinessHours,
+} from "../../services/hoursService";
+import { AnimatedSuccessPopup } from "./AnimatedSuccessPopup";
 
 const ROLE_LABELS = new Map([
   [ROLES.CLIENTE, "Cliente (Solo lectura / Fidelización)"],
@@ -13,15 +20,37 @@ const ROLE_LABELS = new Map([
 
 export function AdminDeveloperTab({ currentUid }) {
   const [users, setUsers] = useState([]);
+  const [hours, setHours] = useState(DEFAULT_BUSINESS_HOURS);
+  const [savingHours, setSavingHours] = useState(false);
+  const [hoursPopupOpen, setHoursPopupOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [busyUid, setBusyUid] = useState("");
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const unsub = subscribeAllUsers(setUsers, (err) => setError(err.message));
-    return () => unsub();
+    const unsubUsers = subscribeAllUsers(setUsers, (err) => setError(err.message));
+    const unsubHours = subscribeBusinessHours(setHours);
+    return () => {
+      unsubUsers();
+      unsubHours();
+    };
   }, []);
+
+  const handleSaveHours = async (event) => {
+    event.preventDefault();
+    setError("");
+    setFeedback("");
+    setSavingHours(true);
+    try {
+      await updateBusinessHours(hours);
+      setHoursPopupOpen(true);
+    } catch (err) {
+      setError(err.message || "No se pudo actualizar el horario.");
+    } finally {
+      setSavingHours(false);
+    }
+  };
 
   const filtered = users.filter((u) => {
     const q = search.trim().toLowerCase();
@@ -78,6 +107,92 @@ export function AdminDeveloperTab({ currentUid }) {
         </p>
       </div>
 
+      {/* Editor de Horario de Atención del Footer */}
+      <form
+        onSubmit={handleSaveHours}
+        className="rounded-2xl bg-surface border border-border p-5 space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span className="font-subtitle text-xs uppercase tracking-widest text-primary block">
+              Configuración del Footer
+            </span>
+            <h4 className="font-display text-lg uppercase tracking-wide text-foreground">
+              Horario de Atención
+            </h4>
+          </div>
+          <button
+            type="submit"
+            disabled={savingHours}
+            className="min-h-10 px-5 py-2 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs sm:text-sm font-bold cursor-pointer self-start sm:self-auto"
+          >
+            {savingHours ? "Guardando..." : "Guardar Horario"}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {HOURS_DAYS.map((day) => {
+            const entry = hours[day.key] || {
+              hours: day.defaultHours,
+              visible: true,
+            };
+            const isVisible = entry.visible !== false;
+
+            return (
+              <div
+                key={day.key}
+                className="rounded-xl bg-background/50 border border-border/70 p-3 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor={`hours-${day.key}`}
+                    className="text-xs font-semibold text-foreground"
+                  >
+                    {day.label}
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 text-[11px] text-foreground/85 cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={isVisible}
+                      onChange={(e) =>
+                        setHours((prev) => ({
+                          ...prev,
+                          [day.key]: {
+                            ...entry,
+                            visible: e.target.checked,
+                          },
+                        }))
+                      }
+                      className="w-3.5 h-3.5 accent-primary rounded"
+                    />
+                    Mostrar
+                  </label>
+                </div>
+                <input
+                  id={`hours-${day.key}`}
+                  type="text"
+                  required={isVisible}
+                  disabled={!isVisible}
+                  maxLength={60}
+                  value={entry.hours}
+                  onChange={(e) =>
+                    setHours((prev) => ({
+                      ...prev,
+                      [day.key]: {
+                        ...entry,
+                        hours: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder={day.defaultHours}
+                  className="w-full min-h-10 px-3 py-1.5 rounded-lg bg-input border border-border text-sm text-foreground tabular-nums focus:outline-none focus:border-primary disabled:opacity-45 disabled:cursor-not-allowed"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </form>
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <input
           type="search"
@@ -85,7 +200,7 @@ export function AdminDeveloperTab({ currentUid }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar usuario por correo, nombre o rol..."
-          className="min-h-[44px] px-4 py-2 rounded-xl bg-input border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary flex-1 max-w-md"
+          className="min-h-11 px-4 py-2 rounded-xl bg-input border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary flex-1 max-w-md"
         />
         <span className="text-xs text-muted-foreground tabular-nums">
           {users.length} {users.length === 1 ? "usuario registrado" : "usuarios registrados"}
@@ -165,7 +280,7 @@ export function AdminDeveloperTab({ currentUid }) {
                     disabled={isBusy || isSelf}
                     value={u.role || ROLES.CLIENTE}
                     onChange={(e) => handleRoleChange(u, e.target.value)}
-                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-input border border-border text-xs font-semibold text-foreground focus:outline-none focus:border-primary disabled:opacity-60"
+                    className="min-h-10 px-3 py-1.5 rounded-xl bg-input border border-border text-xs font-semibold text-foreground focus:outline-none focus:border-primary disabled:opacity-60"
                   >
                     {Array.from(ROLE_LABELS.entries()).map(([val, label]) => (
                       <option key={val} value={val}>
@@ -179,7 +294,7 @@ export function AdminDeveloperTab({ currentUid }) {
                       type="button"
                       disabled={isBusy}
                       onClick={() => handleToggleActive(u)}
-                      className="min-h-[40px] px-3 py-1.5 rounded-xl bg-surface-elevated border border-border hover:border-primary/60 text-xs font-semibold text-foreground cursor-pointer"
+                      className="min-h-10 px-3 py-1.5 rounded-xl bg-surface-elevated border border-border hover:border-primary/60 text-xs font-semibold text-foreground cursor-pointer"
                     >
                       {active ? "Suspender" : "Activar"}
                     </button>
@@ -190,6 +305,12 @@ export function AdminDeveloperTab({ currentUid }) {
           })}
         </div>
       )}
+      <AnimatedSuccessPopup
+        isOpen={hoursPopupOpen}
+        title="¡Horario Actualizado!"
+        message="Horario de atención del footer actualizado correctamente."
+        onClose={() => setHoursPopupOpen(false)}
+      />
     </div>
   );
 }

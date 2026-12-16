@@ -45,10 +45,14 @@ export function TableSaleReceipt({
           </span>
         </div>
         <p className="text-xs text-matcha-200/90">
-          {sale.emailSent
-            ? "Datos enviados a terranea.cl@gmail.com."
-            : "No se pudo enviar el correo automático; puedes enviar el comprobante por WhatsApp."}
-          {sale.savedInCloud ? " Venta registrada en la nube." : ""}
+          {sale.sending
+            ? "Enviando resumen a terranea.cl@gmail.com y registrando venta..."
+            : sale.emailSent
+              ? "Datos enviados a terranea.cl@gmail.com."
+              : "No se pudo enviar el correo automático; puedes enviar el comprobante por WhatsApp."}
+          {!sale.sending && sale.savedInCloud
+            ? " Venta registrada en la nube."
+            : ""}
         </p>
       </div>
 
@@ -98,7 +102,7 @@ export function TableSaleReceipt({
                     </p>
                   )}
                 </div>
-                <span className="text-[16px] font-semibold text-foreground tabular-nums shrink-0">
+                <span className="text-base font-semibold text-foreground tabular-nums shrink-0">
                   {item.unitPrice > 0
                     ? formatClpPrice(item.lineTotal)
                     : "En barra"}
@@ -163,7 +167,7 @@ export function TableSaleReceipt({
           onClick={(e) => {
             if (!isValidPhone) e.preventDefault();
           }}
-          className={`w-full min-h-[44px] rounded-full font-bold text-sm flex items-center justify-center gap-2 transition-colors ${
+          className={`w-full min-h-11 rounded-full font-bold text-sm flex items-center justify-center gap-2 transition-colors ${
             isValidPhone
               ? "bg-primary hover:bg-primary-hover text-primary-foreground"
               : "bg-surface-elevated border border-border text-muted-foreground cursor-not-allowed opacity-60"
@@ -174,7 +178,7 @@ export function TableSaleReceipt({
         <button
           type="button"
           onClick={hasPendingTables ? onContinue : onCloseDrawer}
-          className="w-full min-h-[42px] rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs font-semibold text-foreground cursor-pointer"
+          className="w-full min-h-10.5 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs font-semibold text-foreground cursor-pointer"
         >
           {hasPendingTables ? "Ver Otras Mesas" : "Cerrar"}
         </button>

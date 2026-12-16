@@ -87,7 +87,7 @@ export default function AdminPanel({ initialCardCode = "" }) {
             <img
               src="./logo-terranea.svg"
               alt="Terránea"
-              className="h-12 w-auto object-contain"
+              className="theme-logo h-12 w-auto object-contain"
             />
             <div>
               <div className="flex items-center gap-2">
@@ -109,7 +109,7 @@ export default function AdminPanel({ initialCardCode = "" }) {
           <div className="flex items-center gap-2.5">
             <a
               href="#/"
-              className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs sm:text-sm font-semibold text-foreground"
+              className="min-h-10.5 inline-flex items-center px-4 py-2 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs sm:text-sm font-semibold text-foreground"
             >
               ← Volver a la Carta
             </a>
@@ -117,7 +117,7 @@ export default function AdminPanel({ initialCardCode = "" }) {
               <button
                 type="button"
                 onClick={logoutAdmin}
-                className="min-h-[42px] px-4 py-2 rounded-full bg-red-950/60 border border-red-500/40 hover:bg-red-900/60 text-xs sm:text-sm font-semibold text-red-200 cursor-pointer"
+                className="min-h-10.5 px-4 py-2 rounded-full bg-red-950/60 border border-red-500/40 hover:bg-red-900/60 text-xs sm:text-sm font-semibold text-red-200 cursor-pointer"
               >
                 Cerrar Sesión
               </button>
@@ -167,14 +167,14 @@ export default function AdminPanel({ initialCardCode = "" }) {
                   onClick={() => {
                     window.location.hash = "#fidelizacion";
                   }}
-                  className="w-full min-h-[44px] inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold"
+                  className="w-full min-h-11 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold"
                 >
                   Ir a mi Tarjeta de Cliente
                 </a>
                 <button
                   type="button"
                   onClick={logoutAdmin}
-                  className="w-full min-h-[44px] rounded-full bg-surface-elevated border border-border text-sm font-semibold text-foreground cursor-pointer"
+                  className="w-full min-h-11 rounded-full bg-surface-elevated border border-border text-sm font-semibold text-foreground cursor-pointer"
                 >
                   Cerrar sesión e ingresar con otra cuenta
                 </button>
@@ -191,11 +191,11 @@ export default function AdminPanel({ initialCardCode = "" }) {
                 </button>
 
                 <div className="relative flex items-center py-1">
-                  <div className="flex-grow border-t border-border" />
+                  <div className="grow border-t border-border" />
                   <span className="mx-3 text-[11px] text-muted-foreground uppercase tracking-wider">
                     o con correo
                   </span>
-                  <div className="flex-grow border-t border-border" />
+                  <div className="grow border-t border-border" />
                 </div>
 
                 <div>
@@ -209,7 +209,7 @@ export default function AdminPanel({ initialCardCode = "" }) {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                    className="w-full min-h-11 px-4 py-2.5 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -224,14 +224,14 @@ export default function AdminPanel({ initialCardCode = "" }) {
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                    className="w-full min-h-11 px-4 py-2.5 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={signingIn}
-                  className="w-full min-h-[48px] py-3 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground font-bold cursor-pointer"
+                  className="w-full min-h-12 py-3 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground font-bold cursor-pointer"
                 >
                   {signingIn ? "Verificando..." : "Ingresar al Panel"}
                 </button>
@@ -251,7 +251,7 @@ export default function AdminPanel({ initialCardCode = "" }) {
                 role="tab"
                 aria-selected={activeTab === "menu"}
                 onClick={() => setActiveTab("menu")}
-                className={`min-h-[40px] px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                className={`min-h-10 px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                   activeTab === "menu"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -264,7 +264,7 @@ export default function AdminPanel({ initialCardCode = "" }) {
                 role="tab"
                 aria-selected={activeTab === "loyalty"}
                 onClick={() => setActiveTab("loyalty")}
-                className={`min-h-[40px] px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                className={`min-h-10 px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                   activeTab === "loyalty"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -278,7 +278,7 @@ export default function AdminPanel({ initialCardCode = "" }) {
                   role="tab"
                   aria-selected={activeTab === "developer"}
                   onClick={() => setActiveTab("developer")}
-                  className={`min-h-[40px] px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-10 px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                     activeTab === "developer"
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"

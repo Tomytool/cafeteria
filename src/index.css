@@ -72,10 +72,52 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 5.25rem;
+    color-scheme: dark;
+  }
+
+  html.light {
+    color-scheme: light;
+    --color-background: var(--color-oak-50);
+    --color-background-deep: var(--color-oak-100);
+    --color-foreground: #141210;
+    --color-surface: var(--color-oak-100);
+    --color-surface-elevated: var(--color-obsidian-50);
+    --color-surface-foreground: #141210;
+
+    /* Cards del menú mantienen exactamente los mismos colores que en modo oscuro */
+    --color-card: var(--color-obsidian-50);
+    --color-card-foreground: #141210;
+    --color-card-muted: var(--color-obsidian-600);
+    --color-card-border: var(--color-obsidian-200);
+
+    /* Paleta Oak y Obsidian con alto contraste sobre fondo claro */
+    --color-primary: var(--color-oak-700);
+    --color-primary-hover: var(--color-oak-800);
+    --color-primary-foreground: var(--color-oak-50);
+    --color-muted: var(--color-obsidian-200);
+    --color-muted-foreground: var(--color-obsidian-600);
+    --color-border: var(--color-obsidian-300);
+    --color-input: #FFFFFF;
+    --color-ring: var(--color-oak-700);
+  }
+
+  html.light .theme-logo {
+    filter: brightness(0);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   html, body {
-    background-color: #000000;
+    background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   h1, h2, h3, h4, .font-serif-display, .font-display, .font-subtitle {
@@ -97,6 +139,64 @@
 
 .hero-gradient-overlay {
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.85) 72%, #000000 100%);
+}
+
+.hero-photo-overlay {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 55%);
+}
+
+html.light .hero-photo-overlay {
+  background: linear-gradient(to top, rgba(20, 18, 16, 0.12) 0%, transparent 28%);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes progress-shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 180ms ease-out forwards;
+}
+
+.animate-popup-in {
+  animation: popup-in 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-progress-shrink {
+  transform-origin: left center;
+  animation: progress-shrink 3.5s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-popup-in,
+  .animate-progress-shrink {
+    animation: none;
+  }
 }
 
 .menu-category-group {

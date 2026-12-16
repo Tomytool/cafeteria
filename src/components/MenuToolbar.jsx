@@ -7,7 +7,7 @@ export function MenuToolbar({
   onViewModeChange,
 }) {
   return (
-    <div className="mb-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+    <div className="mb-4 sm:mb-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
       <div className="relative flex-1 max-w-md">
         <label htmlFor="menu-search" className="sr-only">
           Buscar en el menú
@@ -31,7 +31,7 @@ export function MenuToolbar({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Buscar café, matcha, brownie, vegano..."
-          className="w-full min-h-[44px] pl-11 pr-10 py-2.5 rounded-full bg-surface-elevated border border-border text-sm sm:text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring transition-colors"
+          className="w-full min-h-11 pl-11 pr-10 py-2.5 rounded-full bg-surface-elevated border border-border text-sm sm:text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring transition-colors"
         />
         {searchQuery && (
           <button
@@ -54,7 +54,7 @@ export function MenuToolbar({
           type="button"
           aria-pressed={onlyVegan}
           onClick={onToggleVegan}
-          className={`min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             onlyVegan
               ? "bg-matcha-950 border-matcha-500 text-matcha-300"
               : "bg-surface-elevated border-border text-foreground/85 hover:border-primary/60"
@@ -87,7 +87,7 @@ export function MenuToolbar({
             aria-label="Tarjetas"
             aria-pressed={viewMode === "cards"}
             onClick={() => onViewModeChange("cards")}
-            className={`min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            className={`min-h-9 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               viewMode === "cards"
                 ? "bg-card text-card-foreground"
                 : "text-muted-foreground hover:text-foreground"
@@ -106,7 +106,7 @@ export function MenuToolbar({
             aria-label="Carta"
             aria-pressed={viewMode === "list"}
             onClick={() => onViewModeChange("list")}
-            className={`min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            className={`min-h-9 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               viewMode === "list"
                 ? "bg-card text-card-foreground"
                 : "text-muted-foreground hover:text-foreground"

@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { parseClpPrice } from "../utils/orderUtils";
 
-export function ProductListItem({ product, showThumbnail = false, onAddToCart }) {
+export function ProductListItem({
+  product,
+  showThumbnail = false,
+  showCode = false,
+  onAddToCart,
+}) {
   const [quantity, setQuantity] = useState(1);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [justAdded, setJustAdded] = useState(false);
@@ -27,7 +32,7 @@ export function ProductListItem({ product, showThumbnail = false, onAddToCart })
   };
 
   return (
-    <article className="group w-full min-h-[68px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-surface hover:bg-surface-elevated border border-border/80 hover:border-primary/70 text-left transition-colors duration-200">
+    <article className="group w-full min-h-17 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-surface hover:bg-surface-elevated border border-border/80 hover:border-primary/70 text-left transition-colors duration-200">
       <div className="flex items-center gap-3.5 min-w-0 flex-1">
         {showThumbnail && product.image ? (
           <img
@@ -39,11 +44,11 @@ export function ProductListItem({ product, showThumbnail = false, onAddToCart })
             decoding="async"
             className="w-14 h-14 rounded-lg object-cover shrink-0 bg-surface-elevated border border-border"
           />
-        ) : (
+        ) : showCode ? (
           <span className="w-9 h-9 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-xs font-mono font-semibold text-primary shrink-0">
             {product.code}
           </span>
-        )}
+        ) : null}
 
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">

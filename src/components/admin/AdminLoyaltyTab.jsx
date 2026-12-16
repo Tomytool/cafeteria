@@ -9,6 +9,7 @@ import {
   subscribeLoyaltySettings,
   updateLoyaltySettings,
 } from "../../services/loyaltyService";
+import { AnimatedSuccessPopup } from "./AnimatedSuccessPopup";
 import { QrScannerModal } from "./QrScannerModal";
 
 export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
@@ -28,6 +29,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
   });
   const [busyId, setBusyId] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [stampPopup, setStampPopup] = useState(undefined);
   const [error, setError] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
 
@@ -56,11 +58,12 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
     setBusyId(customer.id);
     try {
       const res = await addStampToCustomer(customer.id, adminUid);
-      setFeedback(
-        res.unlockedReward
+      setStampPopup({
+        title: res.unlockedReward ? "¡Premio Desbloqueado!" : "¡Sello Sumado!",
+        message: res.unlockedReward
           ? `¡${customer.name} completó la tarjeta y desbloqueó un premio!`
-          : `Sello sumado a ${customer.name} (${res.stampsCount}/${settings.stampsRequired}).`
-      );
+          : `Sello sumado a ${customer.name} (${res.stampsCount}/${settings.stampsRequired}).`,
+      });
     } catch (err) {
       setError(err.message || "Error al sumar sello.");
     } finally {
@@ -74,9 +77,10 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
     setBusyId(customer.id);
     try {
       const res = await removeStampFromCustomer(customer.id, adminUid);
-      setFeedback(
-        `Se restó 1 sello a ${customer.name} (${res.stampsCount}/${settings.stampsRequired}).`
-      );
+      setStampPopup({
+        title: "Sello Descontado",
+        message: `Se restó 1 sello a ${customer.name} (${res.stampsCount}/${settings.stampsRequired}).`,
+      });
     } catch (err) {
       setError(err.message || "Error al restar sello.");
     } finally {
@@ -205,7 +209,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
             onChange={(e) =>
               setSettings({ ...settings, stampsRequired: Number(e.target.value) })
             }
-            className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-input border border-border text-sm text-foreground focus:outline-none focus:border-primary"
+            className="w-full min-h-10.5 px-3 py-2 rounded-xl bg-input border border-border text-sm text-foreground focus:outline-none focus:border-primary"
           />
         </div>
         <div className="md:col-span-6">
@@ -219,14 +223,14 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
             onChange={(e) =>
               setSettings({ ...settings, rewardTitle: e.target.value })
             }
-            className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-input border border-border text-sm text-foreground focus:outline-none focus:border-primary"
+            className="w-full min-h-10.5 px-3 py-2 rounded-xl bg-input border border-border text-sm text-foreground focus:outline-none focus:border-primary"
           />
         </div>
         <div className="md:col-span-3">
           <button
             type="submit"
             disabled={savingSettings}
-            className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-surface-elevated border border-primary/60 text-primary hover:bg-obsidian-700 text-xs sm:text-sm font-semibold cursor-pointer"
+            className="w-full min-h-10.5 px-4 py-2 rounded-xl bg-surface-elevated border border-primary/60 text-primary hover:bg-obsidian-700 text-xs sm:text-sm font-semibold cursor-pointer"
           >
             {savingSettings ? "Guardando..." : "Guardar Regla"}
           </button>
@@ -243,12 +247,12 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por código (TERR-...), email o WhatsApp..."
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-input border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary flex-1 max-w-md"
+              className="min-h-11 px-4 py-2 rounded-xl bg-input border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary flex-1 max-w-md"
             />
             <button
               type="button"
               onClick={() => setIsScannerOpen(true)}
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-bold cursor-pointer shrink-0"
+              className="min-h-11 inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-bold cursor-pointer shrink-0"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 7V5a2 2 0 0 1 2-2h2" />
@@ -266,14 +270,14 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
             <button
               type="button"
               onClick={() => setIsRegisterOpen((prev) => !prev)}
-              className="min-h-[44px] px-4 py-2 rounded-full bg-surface-elevated border border-primary/60 hover:bg-obsidian-700 text-xs sm:text-sm font-semibold text-primary cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-full bg-surface-elevated border border-primary/60 hover:bg-obsidian-700 text-xs sm:text-sm font-semibold text-primary cursor-pointer"
             >
               {isRegisterOpen ? "Cerrar Registro" : "+ Registrar Cliente"}
             </button>
             <button
               type="button"
               onClick={exportPromoSubscribers}
-              className="min-h-[44px] px-4 py-2 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs sm:text-sm font-semibold text-foreground cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs sm:text-sm font-semibold text-foreground cursor-pointer"
             >
               Exportar Promos CSV ({customers.filter((c) => c.acceptsPromos).length})
             </button>
@@ -285,7 +289,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
             type="checkbox"
             checked={autoStampOnScan}
             onChange={(e) => setAutoStampOnScan(e.target.checked)}
-            className="w-4 h-4 accent-[#D6A66C] rounded"
+            className="w-4 h-4 accent-primary rounded"
           />
           Sumar +1 sello automáticamente apenas la cámara lea el QR
         </label>
@@ -314,7 +318,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
                   onChange={(e) =>
                     setNewCustomer({ ...newCustomer, name: e.target.value })
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                  className="w-full min-h-10 px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
               <div>
@@ -329,7 +333,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
                   onChange={(e) =>
                     setNewCustomer({ ...newCustomer, email: e.target.value })
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                  className="w-full min-h-10 px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
               <div>
@@ -344,7 +348,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
                   onChange={(e) =>
                     setNewCustomer({ ...newCustomer, phone: e.target.value })
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                  className="w-full min-h-10 px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
             </div>
@@ -366,7 +370,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
                       initialStamps: Number(e.target.value),
                     })
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                  className="w-full min-h-10 px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
               <div>
@@ -385,7 +389,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
                       initialRewards: Number(e.target.value),
                     })
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                  className="w-full min-h-10 px-3 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
               <label className="flex items-center gap-2 text-xs text-muted-foreground pt-4 cursor-pointer">
@@ -398,7 +402,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
                       acceptsPromos: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 accent-[#D6A66C]"
+                  className="w-4 h-4 accent-primary"
                 />
                 Acepta promociones
               </label>
@@ -408,7 +412,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
               <button
                 type="submit"
                 disabled={busyId === "create-customer"}
-                className="min-h-[42px] px-6 py-2 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs sm:text-sm font-bold cursor-pointer"
+                className="min-h-10.5 px-6 py-2 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs sm:text-sm font-bold cursor-pointer"
               >
                 {busyId === "create-customer"
                   ? "Creando tarjeta..."
@@ -481,7 +485,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleAddStamp(customer)}
-                    className="min-h-[40px] px-4 py-2 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs sm:text-sm font-bold cursor-pointer"
+                    className="min-h-10 px-4 py-2 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs sm:text-sm font-bold cursor-pointer"
                   >
                     +1 Sello
                   </button>
@@ -489,7 +493,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
                     type="button"
                     disabled={isBusy || (Number(customer.stampsCount) || 0) <= 0}
                     onClick={() => handleRemoveStamp(customer)}
-                    className="min-h-[40px] px-4 py-2 rounded-full bg-surface-elevated border border-border hover:border-red-500/60 disabled:opacity-40 text-xs sm:text-sm font-semibold text-foreground hover:text-red-200 cursor-pointer disabled:cursor-not-allowed"
+                    className="min-h-10 px-4 py-2 rounded-full bg-surface-elevated border border-border hover:border-red-500/60 disabled:opacity-40 text-xs sm:text-sm font-semibold text-foreground hover:text-red-200 cursor-pointer disabled:cursor-not-allowed"
                   >
                     -1 Sello
                   </button>
@@ -498,7 +502,7 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
                       type="button"
                       disabled={isBusy}
                       onClick={() => handleRedeem(customer)}
-                      className="min-h-[40px] px-4 py-2 rounded-full bg-matcha-100 hover:bg-white disabled:opacity-50 text-matcha-800 text-xs sm:text-sm font-bold cursor-pointer"
+                      className="min-h-10 px-4 py-2 rounded-full bg-matcha-100 hover:bg-white disabled:opacity-50 text-matcha-800 text-xs sm:text-sm font-bold cursor-pointer"
                     >
                       Canjear Premio
                     </button>
@@ -515,6 +519,12 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
           onDetected={handleQrDetected}
         />
       )}
+      <AnimatedSuccessPopup
+        isOpen={Boolean(stampPopup)}
+        title={stampPopup?.title}
+        message={stampPopup?.message}
+        onClose={() => setStampPopup(undefined)}
+      />
     </div>
   );
 }

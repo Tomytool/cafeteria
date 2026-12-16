@@ -1,38 +1,7 @@
 import { useState } from "react";
 import { parseClpPrice } from "../utils/orderUtils";
 
-function TagBadge({ tag }) {
-  const isVegan = tag.toLowerCase() === "vegano";
-
-  return (
-    <span
-      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide border backdrop-blur-sm ${
-        isVegan
-          ? "bg-matcha-100/95 border-matcha-500/40 text-matcha-800"
-          : "bg-background/85 border-obsidian-700/80 text-oak-300"
-      }`}
-    >
-      {isVegan && (
-        <svg
-          className="w-3 h-3 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-        </svg>
-      )}
-      {tag}
-    </span>
-  );
-}
-
-export function ProductCard({ product, onAddToCart }) {
+export function ProductCard({ product, showCode = false, onAddToCart }) {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
@@ -60,9 +29,9 @@ export function ProductCard({ product, onAddToCart }) {
   };
 
   return (
-    <article className="group relative flex flex-col text-center items-center w-full max-w-[300px] mx-auto rounded-2xl overflow-hidden bg-card text-card-foreground border border-card-border hover:border-primary shadow-sm hover:shadow-xl hover:shadow-black/30 transition-all duration-200 h-full p-1.5">
-      {/* Fotografía centrada y completa dentro de la tarjeta cerámica */}
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-obsidian-100 flex items-center justify-center">
+    <article className="group relative flex flex-col text-center items-center w-full max-w-75 mx-auto rounded-2xl overflow-hidden bg-card text-card-foreground border border-card-border hover:border-primary shadow-sm hover:shadow-xl hover:shadow-black/30 transition-all duration-200 h-full p-[2px]">
+      {/* Fotografía en la parte superior con margen de 2px */}
+      <div className="relative aspect-square w-full overflow-hidden rounded-t-[14px] rounded-b-xl bg-obsidian-100 flex items-center justify-center">
         {!imageLoaded && (
           <div
             className="absolute inset-0 bg-obsidian-200 motion-safe:animate-pulse"
@@ -73,7 +42,7 @@ export function ProductCard({ product, onAddToCart }) {
           src={product.image}
           alt={`${product.name} — ${product.categoryLabel}`}
           width={960}
-          height={1200}
+          height={960}
           loading="lazy"
           decoding="async"
           onLoad={() => setImageLoaded(true)}
@@ -83,28 +52,23 @@ export function ProductCard({ product, onAddToCart }) {
           }`}
         />
 
-        {/* Código y etiquetas sobre la fotografía */}
-        <div className="absolute top-2 left-2 right-2 flex items-start justify-between gap-2">
-          <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-background/82 text-foreground border border-foreground/15 backdrop-blur-sm">
-            {product.code}
-          </span>
-          {product.tags?.length > 0 && (
-            <div className="flex flex-wrap justify-end gap-1.5">
-              {product.tags.map((tag) => (
-                <TagBadge key={tag} tag={tag} />
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Código de producto (solo admin/desarrollador) */}
+        {showCode && (
+          <div className="absolute top-2 left-2">
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-background/82 text-foreground border border-foreground/15 backdrop-blur-sm">
+              {product.code}
+            </span>
+          </div>
+        )}
       </div>
 
-      {/* Cuerpo editorial compacto y centrado (Título 26px, Texto 16px, Precio 24px) */}
-      <div className="flex flex-1 flex-col items-center justify-between w-full px-1.5 pt-2 pb-1 gap-1.5">
+      {/* Cuerpo editorial compacto y centrado (Título 26px, Descripción 15px, Precio 22px) */}
+      <div className="flex flex-1 flex-col items-center justify-between w-full px-2 pt-2 pb-2 gap-1.5">
         <div className="space-y-0.5 w-full">
           <h4 className="font-display font-normal text-[26px] uppercase tracking-wide text-card-foreground leading-[1.08]">
             {product.name}
           </h4>
-          <p className="text-[16px] text-card-muted leading-[1.25] line-clamp-2">
+          <p className="text-[15px] text-card-muted leading-[1.25] line-clamp-2">
             {product.description}
           </p>
         </div>
@@ -138,7 +102,7 @@ export function ProductCard({ product, onAddToCart }) {
                     );
                   })}
                 </div>
-                <span className="block text-[24px] font-bold text-oak-700 tabular-nums leading-none">
+                <span className="block text-[22px] font-bold text-oak-700 tabular-nums leading-none">
                   {displayPrice}
                 </span>
               </div>
@@ -152,7 +116,7 @@ export function ProductCard({ product, onAddToCart }) {
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-card-muted">
                       {variant.label}
                     </span>
-                    <span className="text-[24px] font-bold text-oak-700 tabular-nums leading-none">
+                    <span className="text-[22px] font-bold text-oak-700 tabular-nums leading-none">
                       {variant.price}
                     </span>
                   </div>
@@ -160,7 +124,7 @@ export function ProductCard({ product, onAddToCart }) {
               </div>
             )
           ) : (
-            <span className="block text-[24px] font-bold text-card-foreground tabular-nums leading-none tracking-tight">
+            <span className="block text-[22px] font-bold text-card-foreground tabular-nums leading-none tracking-tight">
               {displayPrice}
             </span>
           )}

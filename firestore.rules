@@ -40,6 +40,12 @@ rules_version = '2';
 //   - rewardTitle: string (required, 1..200 chars)
 //   - updatedAt: timestamp (optional)
 //
+// Document ID: "hours" (editable only by 'desarrollador')
+// Fields:
+//   - days: map (required, exact keys: monday, tuesday, wednesday, thursday, friday, saturday, sundayHolidays)
+//     - each day entry: map { hours: string (required, 0..60 chars), visible: bool (required) }
+//   - updatedAt: timestamp (optional)
+//
 // Collection: loyalty_customers
 // Document ID: auto-generated
 // Fields:
@@ -220,6 +226,36 @@ service cloud.firestore {
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
+    function isValidDaySchedule(entry) {
+      return entry is map
+        && hasOnlyAllowedFields(entry, ['hours', 'visible'])
+        && hasRequiredFields(entry, ['hours', 'visible'])
+        && validStringLength(entry.hours, 0, 60)
+        && entry.visible is bool;
+    }
+
+    function isValidBusinessHours(data) {
+      return hasOnlyAllowedFields(data, ['days', 'updatedAt'])
+        && hasRequiredFields(data, ['days'])
+        && data.days is map
+        && hasOnlyAllowedFields(data.days, [
+          'monday', 'tuesday', 'wednesday', 'thursday',
+          'friday', 'saturday', 'sundayHolidays'
+        ])
+        && hasRequiredFields(data.days, [
+          'monday', 'tuesday', 'wednesday', 'thursday',
+          'friday', 'saturday', 'sundayHolidays'
+        ])
+        && isValidDaySchedule(data.days.monday)
+        && isValidDaySchedule(data.days.tuesday)
+        && isValidDaySchedule(data.days.wednesday)
+        && isValidDaySchedule(data.days.thursday)
+        && isValidDaySchedule(data.days.friday)
+        && isValidDaySchedule(data.days.saturday)
+        && isValidDaySchedule(data.days.sundayHolidays)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
     function isValidLoyaltyCustomer(data) {
       return hasOnlyAllowedFields(data, [
           'cardCode', 'uid', 'photoURL', 'name', 'email', 'phone',
@@ -327,11 +363,13 @@ service cloud.firestore {
       allow delete: if isAdminOrDev();
     }
 
-    // Configuración global del programa de fidelización
+    // Configuración global del programa de fidelización y horarios del local
     match /settings/{docId} {
       allow read: if true;
-      allow create, update: if isAdminOrDev() && isValidLoyaltySettings(request.resource.data);
-      allow delete: if isAdminOrDev();
+      allow create, update: if (docId == 'hours' && isDeveloper() && isValidBusinessHours(request.resource.data))
+        || (docId != 'hours' && isAdminOrDev() && isValidLoyaltySettings(request.resource.data));
+      allow delete: if (docId == 'hours' && isDeveloper())
+        || (docId != 'hours' && isAdminOrDev());
     }
 
     // Clientes y tarjetas de fidelización

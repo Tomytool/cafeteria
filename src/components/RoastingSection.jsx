@@ -1,9 +1,9 @@
 export function RoastingSection() {
   return (
-    <section id="nosotros" className="pt-8 pb-20 sm:pt-12 sm:pb-28 bg-surface relative">
+    <section id="nosotros" className="py-8 sm:py-12 bg-surface relative scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Bloque Historia, Ubicación y Mapa */}
-        <div className="rounded-3xl bg-background border border-border p-6 sm:p-10 lg:p-12 space-y-10">
+        <div className="rounded-3xl bg-background border border-border p-5 sm:p-8 lg:p-10 space-y-7">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
               <span className="font-subtitle text-sm tracking-widest text-primary uppercase block">
@@ -38,7 +38,7 @@ export function RoastingSection() {
                 height={1020}
                 loading="lazy"
                 decoding="async"
-                className="w-full aspect-[3/4] object-cover object-center motion-safe:hover:scale-105 motion-safe:transition-transform motion-safe:duration-500"
+                className="w-full aspect-3/4 object-cover object-center motion-safe:hover:scale-105 motion-safe:transition-transform motion-safe:duration-500"
               />
             </div>
           </div>
@@ -71,7 +71,7 @@ export function RoastingSection() {
                 href="https://www.google.com/maps/search/?api=1&query=TERR%C3%81NEA+COFFEE+BAR+Villa+Alemana"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-surface-elevated hover:bg-obsidian-700 border border-border hover:border-primary/70 text-xs sm:text-sm font-semibold text-foreground transition-colors self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-surface-elevated hover:bg-muted border border-border hover:border-primary/70 text-xs sm:text-sm font-semibold text-foreground transition-colors self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Abrir en Google Maps
                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -82,7 +82,7 @@ export function RoastingSection() {
               </a>
             </div>
 
-            <div className="w-full h-[320px] sm:h-[380px] rounded-2xl overflow-hidden border border-border bg-surface-elevated">
+            <div className="w-full h-80 sm:h-95 rounded-2xl overflow-hidden border border-border bg-surface-elevated">
               <iframe
                 title="Mapa de ubicación de Terránea Coffee Bar en Villa Alemana"
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3344.773408451677!2d-71.37581879999999!3d-33.0360997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9689d7005b5bae09%3A0xe068ad0cf5864c2b!2sTERR%C3%81NEA%20COFFEE%20BAR!5e0!3m2!1ses-419!2scl!4v1796183656749!5m2!1ses-419!2scl"

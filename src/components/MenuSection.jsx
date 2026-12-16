@@ -20,11 +20,11 @@ function matchesProduct(item, activeCategory, onlyVegan, normalizedQuery) {
   return searchable.includes(normalizedQuery);
 }
 
-function CategoryGroup({ category, items, viewMode, onAddToCart }) {
+function CategoryGroup({ category, items, viewMode, showCode, onAddToCart }) {
   return (
-    <div className="space-y-6 menu-category-group">
+    <div className="space-y-4 sm:space-y-5 menu-category-group">
       {/* Cabecera de categoría */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-border/80">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2.5 border-b border-border/80">
         <div>
           <span className="font-subtitle text-sm tracking-widest text-primary uppercase">
             {category.code}
@@ -48,6 +48,7 @@ function CategoryGroup({ category, items, viewMode, onAddToCart }) {
               key={product.id}
               product={product}
               showThumbnail
+              showCode={showCode}
               onAddToCart={onAddToCart}
             />
           ))}
@@ -58,6 +59,7 @@ function CategoryGroup({ category, items, viewMode, onAddToCart }) {
             <ProductCard
               key={product.id}
               product={product}
+              showCode={showCode}
               onAddToCart={onAddToCart}
             />
           ))}
@@ -128,11 +130,11 @@ export function MenuSection({
   };
 
   return (
-    <section id="menu" aria-labelledby="menu-heading" className="py-20 sm:py-28 relative bg-background">
+    <section id="menu" aria-labelledby="menu-heading" className="py-10 sm:py-14 relative bg-background border-t border-border/50 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Encabezado */}
-        <div className="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
-          <span className="font-subtitle text-sm sm:text-base tracking-widest text-primary uppercase block mb-2">
+        <div className="max-w-3xl mx-auto text-center mb-6 sm:mb-8">
+          <span className="font-subtitle text-sm sm:text-base tracking-widest text-primary uppercase block mb-1.5">
             Menú Terránea
           </span>
           <h2
@@ -141,7 +143,7 @@ export function MenuSection({
           >
             Nuestra Carta de Barra y Bollería
           </h2>
-          <p className="mt-4 text-base text-muted-foreground leading-relaxed">
+          <p className="mt-2.5 text-sm sm:text-base text-muted-foreground leading-relaxed">
             Mocktails de especialidad, bebidas calientes, preparaciones frías y bollería artesanal preparada a diario.
           </p>
         </div>
@@ -158,7 +160,7 @@ export function MenuSection({
 
         {/* Selector de Mesa / Para llevar (solo Administrador y Desarrollador) */}
         {canManageOrders && (
-          <div className="mb-8 rounded-2xl bg-surface border border-border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="mb-5 rounded-2xl bg-surface border border-border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
               <span className="font-subtitle text-xs uppercase tracking-widest text-primary shrink-0">
                 Destino del Pedido:
@@ -176,7 +178,7 @@ export function MenuSection({
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => onChangeDestination(dest.id)}
-                      className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      className={`min-h-10 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         isSelected
                           ? "bg-primary text-primary-foreground"
                           : "bg-surface-elevated border border-border text-foreground/85 hover:border-primary/60"
@@ -192,7 +194,7 @@ export function MenuSection({
             <button
               type="button"
               onClick={onOpenCart}
-              className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full bg-surface-elevated border border-primary/60 hover:bg-obsidian-700 text-xs sm:text-sm font-bold text-primary cursor-pointer shrink-0"
+              className="min-h-10.5 inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full bg-surface-elevated border border-primary/60 hover:bg-muted text-xs sm:text-sm font-bold text-primary cursor-pointer shrink-0"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
@@ -241,20 +243,21 @@ export function MenuSection({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-5 min-h-[44px] px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                className="mt-5 min-h-11 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
               >
                 Ver toda la carta
               </button>
             )}
           </div>
         ) : (
-          <div className="space-y-14 sm:space-y-16">
+          <div className="space-y-9 sm:space-y-11">
             {groupedCategories.map(({ category, items: groupItems }) => (
               <CategoryGroup
                 key={category.id}
                 category={category}
                 items={groupItems}
                 viewMode={viewMode}
+                showCode={canManageOrders}
                 onAddToCart={onAddToCart}
               />
             ))}

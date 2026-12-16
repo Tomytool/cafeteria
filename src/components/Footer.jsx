@@ -1,10 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  DEFAULT_BUSINESS_HOURS,
+  HOURS_DAYS,
+  subscribeBusinessHours,
+} from "../services/hoursService";
 
 export function Footer({ canAccessAdmin = false }) {
+  const [hours, setHours] = useState(DEFAULT_BUSINESS_HOURS);
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const unsubscribe = subscribeBusinessHours(setHours);
+    return () => unsubscribe();
+  }, []);
 
   const handleSubscribe = async (event) => {
     event.preventDefault();
@@ -48,9 +59,9 @@ export function Footer({ canAccessAdmin = false }) {
   };
 
   return (
-    <footer id="contacto" className="bg-background-deep border-t border-border pt-16 pb-12 text-foreground">
+    <footer id="contacto" className="bg-background-deep border-t border-border pt-10 pb-8 text-foreground scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-border/70">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-border/70">
           {/* Marca */}
           <div className="space-y-4">
             <a
@@ -64,7 +75,7 @@ export function Footer({ canAccessAdmin = false }) {
                 width={96}
                 height={88}
                 loading="lazy"
-                className="h-20 sm:h-24 w-auto object-contain select-none"
+                className="theme-logo h-20 sm:h-24 w-auto object-contain select-none"
               />
             </a>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -108,19 +119,19 @@ export function Footer({ canAccessAdmin = false }) {
             <h4 className="font-subtitle font-normal text-base uppercase tracking-widest text-primary mb-4">
               Horario de Atención
             </h4>
-            <ul className="space-y-2 text-xs text-muted-foreground">
-              <li className="flex justify-between gap-2">
-                <span>Lunes a Viernes:</span>
-                <strong className="text-foreground tabular-nums">08:00 - 20:30</strong>
-              </li>
-              <li className="flex justify-between gap-2">
-                <span>Sábados:</span>
-                <strong className="text-foreground tabular-nums">08:30 - 21:00</strong>
-              </li>
-              <li className="flex justify-between gap-2">
-                <span>Domingos &amp; Festivos:</span>
-                <strong className="text-foreground tabular-nums">09:00 - 19:30</strong>
-              </li>
+            <ul className="space-y-1.5 text-xs text-muted-foreground">
+              {HOURS_DAYS.map((day) => {
+                const entry = hours[day.key];
+                if (!entry || entry.visible === false) return null;
+                return (
+                  <li key={day.key} className="flex justify-between gap-2">
+                    <span>{day.label}:</span>
+                    <strong className="text-foreground tabular-nums">
+                      {entry.hours}
+                    </strong>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
@@ -173,12 +184,12 @@ export function Footer({ canAccessAdmin = false }) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Tu correo..."
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-input border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                    className="w-full min-h-11 px-3 py-2 rounded-xl bg-input border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
                   />
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs font-bold transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                    className="min-h-11 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs font-bold transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
                   >
                     {submitting ? "Enviando..." : "Unirme"}
                   </button>
@@ -194,7 +205,7 @@ export function Footer({ canAccessAdmin = false }) {
         </div>
 
         {/* Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-muted-foreground gap-4">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-muted-foreground gap-4">
           <p>© {new Date().getFullYear()} TERRÁNEA COFFEE BAR AND CERAMICS. Todos los derechos reservados.</p>
           <div className="flex gap-6">
             <a href="#contacto" className="hover:text-primary transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

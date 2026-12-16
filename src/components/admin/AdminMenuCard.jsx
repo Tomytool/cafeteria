@@ -73,21 +73,21 @@ export function AdminMenuCard({ item, onEdit, onToggleActive, onDelete }) {
         <button
           type="button"
           onClick={() => onToggleActive(item)}
-          className="min-h-[38px] px-3 py-1.5 rounded-lg bg-surface-elevated border border-border hover:border-primary/60 text-xs font-medium text-foreground cursor-pointer"
+          className="min-h-9.5 px-3 py-1.5 rounded-lg bg-surface-elevated border border-border hover:border-primary/60 text-xs font-medium text-foreground cursor-pointer"
         >
           {isActive ? "Ocultar" : "Mostrar"}
         </button>
         <button
           type="button"
           onClick={() => onEdit(item)}
-          className="min-h-[38px] px-4 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover text-xs font-bold cursor-pointer"
+          className="min-h-9.5 px-4 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover text-xs font-bold cursor-pointer"
         >
           Editar
         </button>
         <button
           type="button"
           onClick={() => onDelete(item)}
-          className="min-h-[38px] px-3 py-1.5 rounded-lg bg-red-950/60 border border-red-500/40 hover:bg-red-900/60 text-xs font-semibold text-red-200 cursor-pointer"
+          className="min-h-9.5 px-3 py-1.5 rounded-lg bg-red-950/60 border border-red-500/40 hover:bg-red-900/60 text-xs font-semibold text-red-200 cursor-pointer"
         >
           Eliminar
         </button>

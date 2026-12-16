@@ -284,10 +284,10 @@ export function LoyaltySection() {
     <section
       id="fidelizacion"
       aria-labelledby="loyalty-heading"
-      className="pt-8 pb-20 sm:pt-12 sm:pb-28 bg-background relative"
+      className="py-8 sm:py-12 bg-background relative scroll-mt-20"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-12">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
           <span className="font-subtitle text-sm sm:text-base tracking-widest text-primary uppercase block mb-2">
             Club Terránea
           </span>
@@ -382,7 +382,7 @@ export function LoyaltySection() {
                   onChange={(e) =>
                     setFormData({ ...formData, phone: e.target.value })
                   }
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                  className="w-full min-h-11 px-4 py-2.5 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
                 />
               </div>
 
@@ -396,7 +396,7 @@ export function LoyaltySection() {
                       acceptsPromos: e.target.checked,
                     })
                   }
-                  className="mt-0.5 w-4 h-4 accent-[#D6A66C] rounded cursor-pointer shrink-0"
+                  className="mt-0.5 w-4 h-4 accent-primary rounded cursor-pointer shrink-0"
                 />
                 <span className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   Quiero recibir promociones, lanzamientos de carta y beneficios exclusivos de{" "}
@@ -408,14 +408,14 @@ export function LoyaltySection() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 min-h-[48px] py-3 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground font-bold tracking-wide transition-colors cursor-pointer"
+                  className="flex-1 min-h-12 py-3 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground font-bold tracking-wide transition-colors cursor-pointer"
                 >
                   {isSubmitting ? "Activando..." : "Activar mi Tarjeta Digital"}
                 </button>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="min-h-[48px] px-5 py-3 rounded-full bg-surface-elevated border border-border text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="min-h-12 px-5 py-3 rounded-full bg-surface-elevated border border-border text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   Usar otra cuenta
                 </button>
@@ -438,7 +438,7 @@ export function LoyaltySection() {
                   setMode("register");
                   setError("");
                 }}
-                className={`min-h-[44px] rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                className={`min-h-11 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                   mode === "register"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -454,7 +454,7 @@ export function LoyaltySection() {
                   setMode("lookup");
                   setError("");
                 }}
-                className={`min-h-[44px] rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                className={`min-h-11 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                   mode === "lookup"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -478,7 +478,7 @@ export function LoyaltySection() {
               type="button"
               disabled={isSubmitting}
               onClick={handleGoogleAuth}
-              className="w-full min-h-[48px] px-4 py-3 rounded-full bg-white hover:bg-obsidian-100 disabled:opacity-50 text-obsidian-950 font-semibold text-sm flex items-center justify-center gap-3 border border-obsidian-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full min-h-12 px-4 py-3 rounded-full bg-white hover:bg-obsidian-100 disabled:opacity-50 text-obsidian-950 font-semibold text-sm flex items-center justify-center gap-3 border border-obsidian-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <GoogleIcon />
               {mode === "register"
@@ -487,11 +487,11 @@ export function LoyaltySection() {
             </button>
 
             <div className="relative my-5 flex items-center">
-              <div className="flex-grow border-t border-border" />
+              <div className="grow border-t border-border" />
               <span className="mx-3 text-xs text-muted-foreground uppercase tracking-wider">
                 {mode === "register" ? "o con tu correo" : "o con correo / código"}
               </span>
-              <div className="flex-grow border-t border-border" />
+              <div className="grow border-t border-border" />
             </div>
 
             {mode === "register" ? (
@@ -512,7 +512,7 @@ export function LoyaltySection() {
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
                       }
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                      className="w-full min-h-11 px-4 py-2.5 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
                     />
                   </div>
 
@@ -530,7 +530,7 @@ export function LoyaltySection() {
                       onChange={(e) =>
                         setFormData({ ...formData, phone: e.target.value })
                       }
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                      className="w-full min-h-11 px-4 py-2.5 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
                     />
                   </div>
                 </div>
@@ -550,7 +550,7 @@ export function LoyaltySection() {
                       onChange={(e) =>
                         setFormData({ ...formData, email: e.target.value })
                       }
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                      className="w-full min-h-11 px-4 py-2.5 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
                     />
                   </div>
 
@@ -569,7 +569,7 @@ export function LoyaltySection() {
                       onChange={(e) =>
                         setFormData({ ...formData, password: e.target.value })
                       }
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                      className="w-full min-h-11 px-4 py-2.5 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
                     />
                   </div>
                 </div>
@@ -584,7 +584,7 @@ export function LoyaltySection() {
                         acceptsPromos: e.target.checked,
                       })
                     }
-                    className="mt-0.5 w-4 h-4 accent-[#D6A66C] rounded cursor-pointer shrink-0"
+                    className="mt-0.5 w-4 h-4 accent-primary rounded cursor-pointer shrink-0"
                   />
                   <span className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                     Quiero recibir promociones, lanzamientos de carta y beneficios exclusivos de{" "}
@@ -595,7 +595,7 @@ export function LoyaltySection() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full min-h-[48px] py-3 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground font-bold tracking-wide transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                  className="w-full min-h-12 py-3 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground font-bold tracking-wide transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
                 >
                   {isSubmitting
                     ? "Creando tu cuenta y tarjeta..."
@@ -620,7 +620,7 @@ export function LoyaltySection() {
                         onChange={(e) =>
                           setLoginData({ ...loginData, email: e.target.value })
                         }
-                        className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                        className="w-full min-h-11 px-4 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                       />
                     </div>
                     <div>
@@ -636,14 +636,14 @@ export function LoyaltySection() {
                         onChange={(e) =>
                           setLoginData({ ...loginData, password: e.target.value })
                         }
-                        className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
+                        className="w-full min-h-11 px-4 py-2 rounded-xl bg-input border border-border text-foreground focus:outline-none focus:border-primary"
                       />
                     </div>
                   </div>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full min-h-[44px] py-2.5 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground font-bold cursor-pointer"
+                    className="w-full min-h-11 py-2.5 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground font-bold cursor-pointer"
                   >
                     Iniciar Sesión y Ver Tarjeta
                   </button>
@@ -664,12 +664,12 @@ export function LoyaltySection() {
                       placeholder="Ej. TERR-4829 o +569..."
                       value={lookupInput}
                       onChange={(e) => setLookupInput(e.target.value)}
-                      className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                      className="flex-1 min-h-11 px-4 py-2 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
                     />
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="min-h-[44px] px-5 py-2 rounded-xl bg-surface-elevated border border-border hover:border-primary/60 text-foreground font-semibold cursor-pointer"
+                      className="min-h-11 px-5 py-2 rounded-xl bg-surface-elevated border border-border hover:border-primary/60 text-foreground font-semibold cursor-pointer"
                     >
                       Buscar
                     </button>

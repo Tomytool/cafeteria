@@ -3,6 +3,7 @@ import { submitTableSale } from "../services/salesService";
 import {
   calculateCartTotals,
   formatClpPrice,
+  formatSaleDate,
   groupCartByDestination,
   ORDER_DESTINATIONS,
 } from "../utils/orderUtils";
@@ -20,8 +21,7 @@ export function CartDrawer({
   onClearCart,
 }) {
   const [finalizedSale, setFinalizedSale] = useState(undefined);
-  const [finalizingDestinationId, setFinalizingDestinationId] =
-    useState(undefined);
+  const [tipByDestination, setTipByDestination] = useState({});
   const [saleError, setSaleError] = useState("");
 
   const handleClose = () => {
@@ -46,29 +46,79 @@ export function CartDrawer({
   if (!isOpen) return null;
 
   const groupedOrders = groupCartByDestination(cartItems);
-  const { totalItems, grandTotal } = calculateCartTotals(cartItems);
+  const { totalItems } = calculateCartTotals(cartItems);
+  const pendingGrandTotal = groupedOrders.reduce((sum, group) => {
+    const tip = tipByDestination[group.id]
+      ? Math.round(group.subtotal * 0.1)
+      : 0;
+    return sum + group.subtotal + tip;
+  }, 0);
 
-  const handleFinalizeTable = async (group) => {
+  const handleFinalizeTable = (group) => {
     setSaleError("");
-    setFinalizingDestinationId(group.id);
-    try {
-      const result = await submitTableSale({
-        destinationId: group.id,
-        tableLabel: group.label,
-        items: group.items,
-        itemCount: group.itemCount,
-        total: group.subtotal,
-        paymentMethod: "Pago en Caja",
+    const hasTip = Boolean(tipByDestination[group.id]);
+    const tipAmount = hasTip ? Math.round(group.subtotal * 0.1) : 0;
+    const saleItems =
+      tipAmount > 0
+        ? [
+            ...group.items,
+            {
+              key: `${group.id}__propina-10`,
+              productId: "propina-10",
+              name: "Propina (10%)",
+              variantLabel: "",
+              quantity: 1,
+              unitPrice: tipAmount,
+              lineTotal: tipAmount,
+            },
+          ]
+        : group.items;
+    const saleTotal = group.subtotal + tipAmount;
+    const dateLabel = formatSaleDate(new Date());
+
+    const salePayload = {
+      destinationId: group.id,
+      tableLabel: group.label,
+      items: saleItems,
+      itemCount: group.itemCount,
+      total: saleTotal,
+      paymentMethod: "Pago en Caja",
+      dateLabel,
+    };
+
+    // Respuesta optimista instantánea: limpia la mesa y muestra el comprobante al momento
+    onClearDestination(group.id);
+    setTipByDestination((prev) => {
+      const next = { ...prev };
+      delete next[group.id];
+      return next;
+    });
+    setFinalizedSale({
+      ...salePayload,
+      sending: true,
+      emailSent: false,
+      savedInCloud: false,
+    });
+
+    submitTableSale(salePayload)
+      .then((result) => {
+        setFinalizedSale((prev) =>
+          prev &&
+          prev.destinationId === salePayload.destinationId &&
+          prev.dateLabel === salePayload.dateLabel
+            ? { ...result, sending: false }
+            : prev
+        );
+      })
+      .catch(() => {
+        setFinalizedSale((prev) =>
+          prev &&
+          prev.destinationId === salePayload.destinationId &&
+          prev.dateLabel === salePayload.dateLabel
+            ? { ...prev, sending: false, emailSent: false, savedInCloud: false }
+            : prev
+        );
       });
-      onClearDestination(group.id);
-      setFinalizedSale(result);
-    } catch {
-      setSaleError(
-        `No pudimos finalizar la venta de ${group.label}. Intenta nuevamente.`
-      );
-    } finally {
-      setFinalizingDestinationId(undefined);
-    }
   };
 
   return (
@@ -100,7 +150,7 @@ export function CartDrawer({
             type="button"
             onClick={handleClose}
             aria-label="Cerrar carrito"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-muted-foreground hover:text-primary hover:bg-surface-elevated cursor-pointer"
+            className="min-w-11 min-h-11 flex items-center justify-center rounded-xl text-muted-foreground hover:text-primary hover:bg-surface-elevated cursor-pointer"
           >
             <svg
               className="w-5 h-5"
@@ -134,7 +184,7 @@ export function CartDrawer({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => onChangeDestination(dest.id)}
-                  className={`min-h-[36px] px-2 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  className={`min-h-9 px-2 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     selected
                       ? "bg-primary text-primary-foreground"
                       : "bg-surface border border-border text-foreground/80 hover:border-primary/60"
@@ -189,8 +239,10 @@ export function CartDrawer({
             </div>
           ) : (
             groupedOrders.map((group) => {
-              const isFinalizingThis = finalizingDestinationId === group.id;
-              const isBusy = finalizingDestinationId !== undefined;
+              const hasTip = Boolean(tipByDestination[group.id]);
+              const suggestedTip = Math.round(group.subtotal * 0.1);
+              const tipAmount = hasTip ? suggestedTip : 0;
+              const tableTotal = group.subtotal + tipAmount;
 
               return (
                 <div
@@ -207,7 +259,7 @@ export function CartDrawer({
                         {group.label}
                       </h3>
                     </div>
-                    <span className="text-[16px] font-semibold text-primary tabular-nums">
+                    <span className="text-base font-semibold text-primary tabular-nums">
                       Subtotal: {formatClpPrice(group.subtotal)}
                     </span>
                   </div>
@@ -246,11 +298,10 @@ export function CartDrawer({
                             <button
                               type="button"
                               aria-label={`Quitar uno de ${item.name}`}
-                              disabled={isBusy}
                               onClick={() =>
                                 onUpdateQuantity(item.key, item.quantity - 1)
                               }
-                              className="w-7 h-full flex items-center justify-center text-xs font-bold hover:bg-obsidian-700 rounded-l-lg cursor-pointer disabled:opacity-50"
+                              className="w-7 h-full flex items-center justify-center text-xs font-bold hover:bg-obsidian-700 rounded-l-lg cursor-pointer"
                             >
                               −
                             </button>
@@ -260,21 +311,19 @@ export function CartDrawer({
                             <button
                               type="button"
                               aria-label={`Agregar uno de ${item.name}`}
-                              disabled={isBusy}
                               onClick={() =>
                                 onUpdateQuantity(item.key, item.quantity + 1)
                               }
-                              className="w-7 h-full flex items-center justify-center text-xs font-bold hover:bg-obsidian-700 rounded-r-lg cursor-pointer disabled:opacity-50"
+                              className="w-7 h-full flex items-center justify-center text-xs font-bold hover:bg-obsidian-700 rounded-r-lg cursor-pointer"
                             >
                               +
                             </button>
                           </div>
                           <button
                             type="button"
-                            disabled={isBusy}
                             onClick={() => onRemoveItem(item.key)}
                             aria-label={`Eliminar ${item.name}`}
-                            className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-red-300 hover:bg-red-950/50 cursor-pointer disabled:opacity-50"
+                            className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-red-300 hover:bg-red-950/50 cursor-pointer"
                           >
                             <svg
                               className="w-4 h-4"
@@ -293,28 +342,57 @@ export function CartDrawer({
                     ))}
                   </div>
 
-                  {/* Acción individual de venta por mesa */}
-                  <div className="pt-2 border-t border-border/70 flex items-center justify-between gap-3">
-                    <div className="text-xs text-muted-foreground">
-                      <span className="block font-semibold text-foreground/90">
-                        Pago en Caja
-                      </span>
-                      <span className="tabular-nums">
-                        {group.itemCount}{" "}
-                        {group.itemCount === 1 ? "producto" : "productos"} ·{" "}
-                        {formatClpPrice(group.subtotal)}
-                      </span>
+                  {/* Propina opcional 10% + Acción individual de venta por mesa */}
+                  <div className="pt-2.5 border-t border-border/70 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <button
+                        type="button"
+                        disabled={group.subtotal <= 0}
+                        aria-pressed={hasTip}
+                        onClick={() =>
+                          setTipByDestination((prev) => ({
+                            ...prev,
+                            [group.id]: !prev[group.id],
+                          }))
+                        }
+                        className={`min-h-9 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-45 ${
+                          hasTip
+                            ? "bg-matcha-950 border-matcha-500/60 text-matcha-300"
+                            : "bg-surface border-border text-foreground/85 hover:border-primary/60"
+                        }`}
+                      >
+                        {hasTip
+                          ? `✓ Propina 10% (${formatClpPrice(suggestedTip)})`
+                          : `+ Propina 10% (${formatClpPrice(suggestedTip)})`}
+                      </button>
+                      {hasTip && (
+                        <span className="text-xs font-semibold text-matcha-300 tabular-nums">
+                          + {formatClpPrice(tipAmount)} propina
+                        </span>
+                      )}
                     </div>
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleFinalizeTable(group)}
-                      className="min-h-[40px] px-4 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm transition-colors cursor-pointer disabled:opacity-60 shrink-0"
-                    >
-                      {isFinalizingThis
-                        ? "Finalizando..."
-                        : `Finalizar Venta`}
-                    </button>
+
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="text-xs text-muted-foreground">
+                        <span className="block font-semibold text-foreground/90">
+                          Pago en Caja
+                        </span>
+                        <span className="tabular-nums">
+                          {group.itemCount}{" "}
+                          {group.itemCount === 1 ? "producto" : "productos"} ·{" "}
+                          <strong className="text-primary">
+                            {formatClpPrice(tableTotal)}
+                          </strong>
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleFinalizeTable(group)}
+                        className="min-h-10 px-4 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm transition-colors cursor-pointer shrink-0"
+                      >
+                        Finalizar Venta
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -331,15 +409,17 @@ export function CartDrawer({
                 {groupedOrders.length === 1 ? "mesa" : "mesas"})
               </span>
               <strong className="font-display text-2xl text-primary tabular-nums">
-                {formatClpPrice(grandTotal)}
+                {formatClpPrice(pendingGrandTotal)}
               </strong>
             </div>
 
             <button
               type="button"
-              disabled={finalizingDestinationId !== undefined}
-              onClick={onClearCart}
-              className="min-h-[42px] px-4 rounded-full bg-surface-elevated border border-border text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer disabled:opacity-50"
+              onClick={() => {
+                setTipByDestination({});
+                onClearCart();
+              }}
+              className="min-h-10.5 px-4 rounded-full bg-surface-elevated border border-border text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
             >
               Vaciar todo
             </button>

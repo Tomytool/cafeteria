@@ -118,7 +118,7 @@ export function LoyaltyCardDisplay({
         </div>
 
         <div
-          className="grid grid-cols-5 gap-2.5 sm:gap-3"
+          className="grid grid-cols-5 gap-2 sm:gap-2.5"
           aria-label={`Progreso de tarjeta: ${currentStamps} de ${stampsRequired} sellos`}
         >
           {Array.from({ length: stampsRequired }).map((_, index) => {
@@ -126,16 +126,15 @@ export function LoyaltyCardDisplay({
             return (
               <div
                 key={index}
-                className={`aspect-square rounded-2xl border flex flex-col items-center justify-center transition-colors ${
-                  filled
-                    ? "bg-oak-50 border-oak-400/80 text-card-foreground shadow-sm"
-                    : "bg-obsidian-100 border-card-border text-obsidian-400"
-                }`}
+                className="aspect-square rounded-2xl border border-card-border/60 bg-white p-1 sm:p-1.5 flex flex-col items-center justify-center transition-colors"
               >
-                <VasoStampIcon filled={filled} className="w-9 h-9 sm:w-11 sm:h-11" />
+                <VasoStampIcon
+                  filled={filled}
+                  className="w-full flex-1 min-h-0"
+                />
                 <span
-                  className={`text-[10px] font-mono font-bold mt-1 tabular-nums ${
-                    filled ? "text-oak-700" : "text-obsidian-500"
+                  className={`text-[10px] font-mono font-bold leading-none mt-0.5 tabular-nums ${
+                    filled ? "text-card-foreground" : "text-card-muted"
                   }`}
                 >
                   {index + 1}

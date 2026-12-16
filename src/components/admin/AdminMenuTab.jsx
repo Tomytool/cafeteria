@@ -71,13 +71,13 @@ export function AdminMenuTab({ items, emptyInCloud }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar producto..."
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-input border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary flex-1 max-w-xs"
+            className="min-h-11 px-4 py-2 rounded-xl bg-input border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary flex-1 max-w-xs"
           />
           <select
             aria-label="Filtrar por categoría"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="min-h-[44px] px-3 py-2 rounded-xl bg-input border border-border text-sm text-foreground focus:outline-none focus:border-primary"
+            className="min-h-11 px-3 py-2 rounded-xl bg-input border border-border text-sm text-foreground focus:outline-none focus:border-primary"
           >
             <option value="todos">Todas las categorías ({items.length})</option>
             {menuCategories.map((cat) => (
@@ -94,7 +94,7 @@ export function AdminMenuTab({ items, emptyInCloud }) {
               type="button"
               onClick={handleSeed}
               disabled={seeding}
-              className="min-h-[44px] px-4 py-2 rounded-full bg-surface-elevated border border-primary/60 text-primary hover:bg-obsidian-700 text-xs sm:text-sm font-semibold cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-full bg-surface-elevated border border-primary/60 text-primary hover:bg-obsidian-700 text-xs sm:text-sm font-semibold cursor-pointer"
             >
               {seeding ? "Importando..." : "Importar 29 Productos Base"}
             </button>
@@ -105,7 +105,7 @@ export function AdminMenuTab({ items, emptyInCloud }) {
               setModalItem(undefined);
               setIsModalOpen(true);
             }}
-            className="min-h-[44px] px-5 py-2 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-bold cursor-pointer"
+            className="min-h-11 px-5 py-2 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-bold cursor-pointer"
           >
             + Nuevo Producto
           </button>

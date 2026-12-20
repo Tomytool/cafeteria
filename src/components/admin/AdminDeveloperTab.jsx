@@ -10,6 +10,11 @@ import {
   subscribeBusinessHours,
   updateBusinessHours,
 } from "../../services/hoursService";
+import {
+  DEFAULT_PREMIUM_SETTINGS,
+  subscribePremiumSettings,
+  updatePremiumSettings,
+} from "../../services/premiumService";
 import { AnimatedSuccessPopup } from "./AnimatedSuccessPopup";
 
 const ROLE_LABELS = new Map([
@@ -22,7 +27,9 @@ export function AdminDeveloperTab({ currentUid }) {
   const [users, setUsers] = useState([]);
   const [hours, setHours] = useState(DEFAULT_BUSINESS_HOURS);
   const [savingHours, setSavingHours] = useState(false);
-  const [hoursPopupOpen, setHoursPopupOpen] = useState(false);
+  const [premiumConfig, setPremiumConfig] = useState(DEFAULT_PREMIUM_SETTINGS);
+  const [savingPremium, setSavingPremium] = useState(false);
+  const [successPopup, setSuccessPopup] = useState(undefined);
   const [search, setSearch] = useState("");
   const [busyUid, setBusyUid] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -31,9 +38,11 @@ export function AdminDeveloperTab({ currentUid }) {
   useEffect(() => {
     const unsubUsers = subscribeAllUsers(setUsers, (err) => setError(err.message));
     const unsubHours = subscribeBusinessHours(setHours);
+    const unsubPremium = subscribePremiumSettings(setPremiumConfig);
     return () => {
       unsubUsers();
       unsubHours();
+      unsubPremium();
     };
   }, []);
 
@@ -44,11 +53,33 @@ export function AdminDeveloperTab({ currentUid }) {
     setSavingHours(true);
     try {
       await updateBusinessHours(hours);
-      setHoursPopupOpen(true);
+      setSuccessPopup({
+        title: "¡Horario Actualizado!",
+        message: "Horario de atención del footer actualizado correctamente.",
+      });
     } catch (err) {
       setError(err.message || "No se pudo actualizar el horario.");
     } finally {
       setSavingHours(false);
+    }
+  };
+
+  const handleSavePremium = async (event) => {
+    event.preventDefault();
+    setError("");
+    setFeedback("");
+    setSavingPremium(true);
+    try {
+      await updatePremiumSettings(premiumConfig);
+      setSuccessPopup({
+        title: "¡Criterio Premium Actualizado!",
+        message:
+          "Las reglas internas para clasificar Clientes Premium fueron guardadas.",
+      });
+    } catch (err) {
+      setError(err.message || "No se pudo guardar el criterio de Clientes Premium.");
+    } finally {
+      setSavingPremium(false);
     }
   };
 
@@ -193,6 +224,198 @@ export function AdminDeveloperTab({ currentUid }) {
         </div>
       </form>
 
+      {/* Criterio de Clientes Premium (exclusivo Desarrollador, visible internamente) */}
+      <form
+        onSubmit={handleSavePremium}
+        className="rounded-2xl bg-surface border border-border p-5 space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span className="font-subtitle text-xs uppercase tracking-widest text-primary block">
+              Fidelización Interna · Solo Admin &amp; Desarrollador
+            </span>
+            <h4 className="font-display text-lg uppercase tracking-wide text-foreground">
+              Criterio de Clientes Premium
+            </h4>
+          </div>
+          <div className="flex items-center gap-3">
+            <label className="inline-flex items-center gap-2 text-xs text-foreground/90 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={premiumConfig.enabled !== false}
+                onChange={(e) =>
+                  setPremiumConfig({
+                    ...premiumConfig,
+                    enabled: e.target.checked,
+                  })
+                }
+                className="w-4 h-4 accent-primary rounded"
+              />
+              Regla activa
+            </label>
+            <button
+              type="submit"
+              disabled={savingPremium}
+              className="min-h-10 px-5 py-2 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              {savingPremium ? "Guardando..." : "Guardar Criterio"}
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div className="lg:col-span-4">
+            <label
+              htmlFor="prem-mode"
+              className="block text-xs font-medium text-muted-foreground mb-1"
+            >
+              Modo de evaluación
+            </label>
+            <select
+              id="prem-mode"
+              value={premiumConfig.evaluationMode}
+              onChange={(e) =>
+                setPremiumConfig({
+                  ...premiumConfig,
+                  evaluationMode: e.target.value,
+                })
+              }
+              className="w-full min-h-10.5 px-3 py-2 rounded-xl bg-input border border-border text-sm text-foreground focus:outline-none focus:border-primary"
+            >
+              <option value="rolling_days">
+                Últimos N días (frecuencia reciente)
+              </option>
+              <option value="historical">
+                Acumulado histórico total
+              </option>
+            </select>
+          </div>
+
+          {premiumConfig.evaluationMode === "rolling_days" && (
+            <div className="lg:col-span-2">
+              <label
+                htmlFor="prem-days"
+                className="block text-xs font-medium text-muted-foreground mb-1"
+              >
+                Últimos N días
+              </label>
+              <input
+                id="prem-days"
+                type="number"
+                min={1}
+                max={365}
+                value={premiumConfig.windowDays}
+                onChange={(e) =>
+                  setPremiumConfig({
+                    ...premiumConfig,
+                    windowDays: Number(e.target.value),
+                  })
+                }
+                className="w-full min-h-10.5 px-3 py-2 rounded-xl bg-input border border-border text-sm text-foreground tabular-nums focus:outline-none focus:border-primary"
+              />
+            </div>
+          )}
+
+          <div className="lg:col-span-2">
+            <label
+              htmlFor="prem-orders"
+              className="block text-xs font-medium text-muted-foreground mb-1"
+            >
+              Mínimo X compras
+            </label>
+            <input
+              id="prem-orders"
+              type="number"
+              min={0}
+              max={10000}
+              value={premiumConfig.minOrders}
+              onChange={(e) =>
+                setPremiumConfig({
+                  ...premiumConfig,
+                  minOrders: Number(e.target.value),
+                })
+              }
+              className="w-full min-h-10.5 px-3 py-2 rounded-xl bg-input border border-border text-sm text-foreground tabular-nums focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div className="lg:col-span-2">
+            <label
+              htmlFor="prem-spent"
+              className="block text-xs font-medium text-muted-foreground mb-1"
+            >
+              Mínimo $Y pesos (CLP)
+            </label>
+            <input
+              id="prem-spent"
+              type="number"
+              min={0}
+              step={500}
+              value={premiumConfig.minSpent}
+              onChange={(e) =>
+                setPremiumConfig({
+                  ...premiumConfig,
+                  minSpent: Number(e.target.value),
+                })
+              }
+              className="w-full min-h-10.5 px-3 py-2 rounded-xl bg-input border border-border text-sm text-foreground tabular-nums focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div
+            className={
+              premiumConfig.evaluationMode === "rolling_days"
+                ? "lg:col-span-2"
+                : "lg:col-span-4"
+            }
+          >
+            <label
+              htmlFor="prem-match"
+              className="block text-xs font-medium text-muted-foreground mb-1"
+            >
+              Condición
+            </label>
+            <select
+              id="prem-match"
+              value={premiumConfig.matchType}
+              onChange={(e) =>
+                setPremiumConfig({
+                  ...premiumConfig,
+                  matchType: e.target.value,
+                })
+              }
+              className="w-full min-h-10.5 px-3 py-2 rounded-xl bg-input border border-border text-sm text-foreground focus:outline-none focus:border-primary"
+            >
+              <option value="any">Compras O Pesos</option>
+              <option value="all">Compras Y Pesos</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="prem-benefit"
+            className="block text-xs font-medium text-muted-foreground mb-1"
+          >
+            Nota / Beneficio interno visible en la ficha del cliente
+          </label>
+          <input
+            id="prem-benefit"
+            type="text"
+            maxLength={160}
+            value={premiumConfig.benefitLabel}
+            onChange={(e) =>
+              setPremiumConfig({
+                ...premiumConfig,
+                benefitLabel: e.target.value,
+              })
+            }
+            placeholder="Ej: 10% dcto. en barra o shot extra de cortesía"
+            className="w-full min-h-10.5 px-3.5 py-2 rounded-xl bg-input border border-border text-sm text-foreground focus:outline-none focus:border-primary"
+          />
+        </div>
+      </form>
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <input
           type="search"
@@ -306,10 +529,10 @@ export function AdminDeveloperTab({ currentUid }) {
         </div>
       )}
       <AnimatedSuccessPopup
-        isOpen={hoursPopupOpen}
-        title="¡Horario Actualizado!"
-        message="Horario de atención del footer actualizado correctamente."
-        onClose={() => setHoursPopupOpen(false)}
+        isOpen={Boolean(successPopup)}
+        title={successPopup?.title}
+        message={successPopup?.message}
+        onClose={() => setSuccessPopup(undefined)}
       />
     </div>
   );

@@ -1,6 +1,42 @@
 import { QRCodeSVG } from "qrcode.react";
 import { VasoStampIcon } from "./VasoStampIcon";
 
+function buildStampRows(total) {
+  const safeTotal = Math.max(1, Math.round(Number(total) || 1));
+
+  if (safeTotal <= 3) {
+    return [Array.from({ length: safeTotal }, (_, i) => i)];
+  }
+
+  let rowSizes;
+  if (safeTotal % 2 === 0) {
+    const preferredCols = [5, 4, 3, 2, 6, 7].find(
+      (cols) => safeTotal % cols === 0
+    );
+    const cols = preferredCols || safeTotal / 2;
+    rowSizes = Array.from({ length: safeTotal / cols }, () => cols);
+  } else if (safeTotal <= 9) {
+    rowSizes = [Math.ceil(safeTotal / 2), Math.floor(safeTotal / 2)];
+  } else if (safeTotal % 5 === 0) {
+    rowSizes = Array.from({ length: safeTotal / 5 }, () => 5);
+  } else {
+    const rowCount = Math.ceil(safeTotal / 5);
+    const base = Math.floor(safeTotal / rowCount);
+    const remainder = safeTotal % rowCount;
+    rowSizes = Array.from({ length: rowCount }, (_, idx) =>
+      idx < remainder ? base + 1 : base
+    );
+  }
+
+  const rows = [];
+  let cursor = 0;
+  for (const size of rowSizes) {
+    rows.push(Array.from({ length: size }, (_, offset) => cursor + offset));
+    cursor += size;
+  }
+  return rows;
+}
+
 export function LoyaltyCardDisplay({
   customer,
   settings,
@@ -12,6 +48,10 @@ export function LoyaltyCardDisplay({
   const currentStamps = Number(customer.stampsCount) || 0;
   const rewardsAvailable = Number(customer.rewardsAvailable) || 0;
   const remaining = Math.max(0, stampsRequired - currentStamps);
+
+  const stampRows = buildStampRows(stampsRequired);
+  const maxCols = Math.max(...stampRows.map((row) => row.length));
+  const tileWidth = `min(92px, calc((100% - ${(maxCols - 1) * 8}px) / ${maxCols}))`;
 
   const qrValue =
     typeof window !== "undefined"
@@ -118,30 +158,38 @@ export function LoyaltyCardDisplay({
         </div>
 
         <div
-          className="grid grid-cols-5 gap-2 sm:gap-2.5"
+          className="space-y-2 sm:space-y-2.5"
           aria-label={`Progreso de tarjeta: ${currentStamps} de ${stampsRequired} sellos`}
         >
-          {Array.from({ length: stampsRequired }).map((_, index) => {
-            const filled = index < currentStamps;
-            return (
-              <div
-                key={index}
-                className="aspect-square rounded-2xl border border-card-border/60 bg-white p-1 sm:p-1.5 flex flex-col items-center justify-center transition-colors"
-              >
-                <VasoStampIcon
-                  filled={filled}
-                  className="w-full flex-1 min-h-0"
-                />
-                <span
-                  className={`text-[11px] font-mono font-bold leading-none mt-0.5 tabular-nums ${
-                    filled ? "text-card-foreground" : "text-card-muted"
-                  }`}
-                >
-                  {index + 1}
-                </span>
-              </div>
-            );
-          })}
+          {stampRows.map((row, rowIndex) => (
+            <div
+              key={rowIndex}
+              className="flex justify-center gap-2 sm:gap-2.5"
+            >
+              {row.map((index) => {
+                const filled = index < currentStamps;
+                return (
+                  <div
+                    key={index}
+                    style={{ width: tileWidth }}
+                    className="aspect-square rounded-2xl border border-card-border/60 bg-white p-1 sm:p-1.5 flex flex-col items-center justify-center transition-colors shrink-0"
+                  >
+                    <VasoStampIcon
+                      filled={filled}
+                      className="w-full flex-1 min-h-0"
+                    />
+                    <span
+                      className={`text-[11px] font-mono font-bold leading-none mt-0.5 tabular-nums ${
+                        filled ? "text-card-foreground" : "text-card-muted"
+                      }`}
+                    >
+                      {index + 1}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isFirebaseConfigured } from "../lib/firebase";
 import {
   loginUserWithEmail,
@@ -42,21 +42,73 @@ function GoogleIcon() {
   );
 }
 
+const AUTH_ERROR_MESSAGES = new Map([
+  [
+    "auth/popup-closed-by-user",
+    "Cerraste la ventana de Google antes de completar el ingreso.",
+  ],
+  [
+    "auth/email-already-in-use",
+    "Ese correo ya tiene una cuenta. Usa la pestaña 'Ya tengo Tarjeta' para ingresar.",
+  ],
+  ["auth/invalid-credential", "Correo o contraseña incorrectos."],
+  ["auth/wrong-password", "Correo o contraseña incorrectos."],
+  [
+    "auth/user-not-found",
+    "No existe una cuenta con ese correo. Inscríbete en 'Crear Cuenta'.",
+  ],
+  [
+    "auth/invalid-email",
+    "Ingresa un correo electrónico válido (ej: nombre@hotmail.com).",
+  ],
+  ["auth/weak-password", "La contraseña debe tener al menos 6 caracteres."],
+  [
+    "auth/operation-not-allowed",
+    "El ingreso con correo y contraseña no está habilitado en Firebase Authentication.",
+  ],
+  [
+    "auth/too-many-requests",
+    "Demasiados intentos seguidos. Espera unos minutos e intenta nuevamente.",
+  ],
+  [
+    "auth/network-request-failed",
+    "Error de conexión. Verifica tu internet e intenta nuevamente.",
+  ],
+]);
+
 function formatAuthError(err) {
   const code = err?.code || "";
-  if (code === "auth/popup-closed-by-user") {
-    return "Cerraste la ventana de Google antes de completar el ingreso.";
+  return (
+    AUTH_ERROR_MESSAGES.get(code) ||
+    err?.message ||
+    "No pudimos completar la autenticación."
+  );
+}
+
+function validateRegistrationInput({ name, email, phone, password }) {
+  const cleanName = String(name || "").trim();
+  if (cleanName.length < 2 || cleanName.length > 100) {
+    return "Ingresa tu nombre completo (mínimo 2 caracteres).";
   }
-  if (code === "auth/email-already-in-use") {
-    return "Ese correo ya tiene una cuenta. Usa la pestaña 'Ya tengo Tarjeta' para ingresar.";
+
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  if (
+    cleanEmail.length > 150 ||
+    !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(cleanEmail)
+  ) {
+    return "Ingresa un correo electrónico válido (Gmail, Hotmail, Outlook, etc.).";
   }
-  if (code === "auth/invalid-credential" || code === "auth/wrong-password") {
-    return "Correo o contraseña incorrectos.";
+
+  const phoneDigits = String(phone || "").replace(/[^\d]/g, "");
+  if (phoneDigits.length < 8 || String(phone || "").trim().length > 30) {
+    return "Ingresa un número de WhatsApp válido (mínimo 8 dígitos).";
   }
-  if (code === "auth/weak-password") {
+
+  if (String(password || "").length < 6) {
     return "La contraseña debe tener al menos 6 caracteres.";
   }
-  return err?.message || "No pudimos completar la autenticación.";
+
+  return "";
 }
 
 export function LoyaltySection() {
@@ -68,6 +120,7 @@ export function LoyaltySection() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const registeringEmailRef = useRef(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -107,6 +160,10 @@ export function LoyaltySection() {
             })
             .catch(() => {});
         }
+        return;
+      }
+
+      if (registeringEmailRef.current) {
         return;
       }
 
@@ -192,21 +249,33 @@ export function LoyaltySection() {
     event.preventDefault();
     setError("");
     setNotice("");
+
+    const validationError = validateRegistrationInput(formData);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
     setIsSubmitting(true);
+    registeringEmailRef.current = true;
 
     try {
+      const cleanName = formData.name.trim();
+      const cleanEmail = formData.email.trim().toLowerCase();
+
       const user = await registerUserWithEmail(
-        formData.email,
+        cleanEmail,
         formData.password,
-        formData.name
+        cleanName
       );
       const { customer: created, alreadyExists } = await registerCustomer({
-        name: formData.name,
-        email: formData.email,
+        name: cleanName,
+        email: cleanEmail,
         phone: formData.phone,
         acceptsPromos: formData.acceptsPromos,
         uid: user.uid,
       });
+      setPendingGoogleUser(null);
       setCustomer(created);
       window.localStorage.setItem(SAVED_CARD_KEY, created.cardCode);
       setNotice(
@@ -217,6 +286,7 @@ export function LoyaltySection() {
     } catch (err) {
       setError(formatAuthError(err));
     } finally {
+      registeringEmailRef.current = false;
       setIsSubmitting(false);
     }
   };

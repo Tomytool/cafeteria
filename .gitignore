@@ -25,5 +25,5 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.opciones
-.agents/*
+opciones/
+.agents/

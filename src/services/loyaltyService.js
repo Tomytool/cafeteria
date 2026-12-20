@@ -455,3 +455,14 @@ export async function redeemCustomerReward(customerId, adminUid) {
     return updatedFields;
   });
 }
+
+export async function setCustomerManualPremium(customerId, manualPremium) {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error("Firebase no está configurado.");
+  }
+
+  await updateDoc(doc(db, "loyalty_customers", customerId), {
+    manualPremium: Boolean(manualPremium),
+    updatedAt: serverTimestamp(),
+  });
+}

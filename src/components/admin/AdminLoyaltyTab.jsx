@@ -9,13 +9,29 @@ import {
   subscribeLoyaltySettings,
   updateLoyaltySettings,
 } from "../../services/loyaltyService";
+import {
+  DEFAULT_PREMIUM_SETTINGS,
+  evaluateCustomerPremium,
+  subscribePremiumSettings,
+} from "../../services/premiumService";
+import { formatClpPrice } from "../../utils/orderUtils";
 import { AnimatedSuccessPopup } from "./AnimatedSuccessPopup";
+import { CustomerHistoryModal } from "./CustomerHistoryModal";
 import { QrScannerModal } from "./QrScannerModal";
 
-export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
+export function AdminLoyaltyTab({
+  adminUid,
+  isDeveloper = false,
+  initialCardCode = "",
+}) {
   const [customers, setCustomers] = useState([]);
   const [settings, setSettings] = useState(DEFAULT_LOYALTY_SETTINGS);
+  const [premiumSettings, setPremiumSettings] = useState(
+    DEFAULT_PREMIUM_SETTINGS
+  );
   const [search, setSearch] = useState(initialCardCode);
+  const [onlyPremiumFilter, setOnlyPremiumFilter] = useState(false);
+  const [historyCustomerId, setHistoryCustomerId] = useState("");
   const [autoStampOnScan, setAutoStampOnScan] = useState(true);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
@@ -38,19 +54,35 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
       setError(err.message)
     );
     const unsubSet = subscribeLoyaltySettings(setSettings);
+    const unsubPrem = subscribePremiumSettings(setPremiumSettings);
     return () => {
       unsubCust();
       unsubSet();
+      unsubPrem();
     };
   }, []);
 
+  const premiumEvalById = new Map(
+    customers.map((c) => [c.id, evaluateCustomerPremium(c, premiumSettings)])
+  );
+  const totalPremiumCount = Array.from(premiumEvalById.values()).filter(
+    (e) => e.isPremium
+  ).length;
+
   const filtered = customers.filter((c) => {
+    if (onlyPremiumFilter && !premiumEvalById.get(c.id)?.isPremium) {
+      return false;
+    }
     const q = search.trim().toLowerCase();
     if (!q) return true;
     return `${c.cardCode} ${c.name} ${c.email} ${c.phone}`
       .toLowerCase()
       .includes(q);
   });
+
+  const activeHistoryCustomer = historyCustomerId
+    ? customers.find((c) => c.id === historyCustomerId)
+    : undefined;
 
   const handleAddStamp = async (customer) => {
     setError("");
@@ -264,6 +296,18 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
               </svg>
               Escanear QR
             </button>
+            <button
+              type="button"
+              aria-pressed={onlyPremiumFilter}
+              onClick={() => setOnlyPremiumFilter((prev) => !prev)}
+              className={`min-h-11 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer shrink-0 ${
+                onlyPremiumFilter
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-surface-elevated border-border text-foreground hover:border-primary/60"
+              }`}
+            >
+              ★ Premium ({totalPremiumCount})
+            </button>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -444,10 +488,16 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
           {filtered.map((customer) => {
             const isBusy = busyId === customer.id;
             const hasReward = (Number(customer.rewardsAvailable) || 0) > 0;
+            const premEval = premiumEvalById.get(customer.id);
+            const isPremium = Boolean(premEval?.isPremium);
+            const totalSpent = Number(customer.totalSpent) || 0;
+
             return (
               <div
                 key={customer.id}
-                className="rounded-2xl bg-surface border border-border p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className={`rounded-2xl bg-surface border p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+                  isPremium ? "border-primary/60" : "border-border"
+                }`}
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -457,6 +507,14 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
                     <h4 className="font-display text-lg uppercase tracking-wide text-foreground">
                       {customer.name}
                     </h4>
+                    {isPremium && (
+                      <span
+                        title={premiumSettings.benefitLabel || "Cliente Premium"}
+                        className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary/20 border border-primary/50 text-primary"
+                      >
+                        ★ Premium
+                      </span>
+                    )}
                     {customer.acceptsPromos && (
                       <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-matcha-950 border border-matcha-500/40 text-matcha-300">
                         Promos
@@ -473,14 +531,30 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
                     </strong>{" "}
                     · Pedidos totales:{" "}
                     <strong className="tabular-nums">{customer.totalOrders || 0}</strong>{" "}
+                    · Consumo caja:{" "}
+                    <strong className="tabular-nums">
+                      {formatClpPrice(totalSpent)}
+                    </strong>{" "}
                     · Premios disponibles:{" "}
                     <strong className={hasReward ? "text-matcha-300" : ""}>
                       {customer.rewardsAvailable || 0}
                     </strong>
                   </p>
+                  {isPremium && premiumSettings.benefitLabel && (
+                    <p className="text-[12px] font-medium text-primary">
+                      Beneficio Premium: {premiumSettings.benefitLabel}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setHistoryCustomerId(customer.id)}
+                    className="min-h-10 px-4 py-2 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs sm:text-sm font-semibold text-foreground cursor-pointer"
+                  >
+                    Historial
+                  </button>
                   <button
                     type="button"
                     disabled={isBusy}
@@ -517,6 +591,14 @@ export function AdminLoyaltyTab({ adminUid, initialCardCode = "" }) {
         <QrScannerModal
           onClose={() => setIsScannerOpen(false)}
           onDetected={handleQrDetected}
+        />
+      )}
+      {activeHistoryCustomer && (
+        <CustomerHistoryModal
+          customer={activeHistoryCustomer}
+          premiumSettings={premiumSettings}
+          isDeveloper={isDeveloper}
+          onClose={() => setHistoryCustomerId("")}
         />
       )}
       <AnimatedSuccessPopup

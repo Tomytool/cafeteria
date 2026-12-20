@@ -10,7 +10,7 @@ export const HOURS_DAYS = [
   { key: "saturday", label: "Sábados", defaultHours: "08:30 - 21:00" },
   {
     key: "sundayHolidays",
-    label: "Domingos & Festivos",
+    label: "Festivos",
     defaultHours: "09:00 - 19:30",
   },
 ];
@@ -67,7 +67,7 @@ function normalizeBusinessHours(data) {
 export function subscribeBusinessHours(onData) {
   if (!isFirebaseConfigured || !db) {
     onData(DEFAULT_BUSINESS_HOURS);
-    return () => {};
+    return () => { };
   }
 
   return onSnapshot(

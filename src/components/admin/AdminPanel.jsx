@@ -295,6 +295,7 @@ export default function AdminPanel({ initialCardCode = "" }) {
             {activeTab === "loyalty" && (
               <AdminLoyaltyTab
                 adminUid={authState.user?.uid}
+                isDeveloper={authState.isDeveloper}
                 initialCardCode={initialCardCode}
               />
             )}

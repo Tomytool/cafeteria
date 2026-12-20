@@ -1,16 +1,26 @@
-export const ORDER_DESTINATIONS = [
-  { id: "mesa-1", label: "Mesa 1" },
-  { id: "mesa-2", label: "Mesa 2" },
-  { id: "mesa-3", label: "Mesa 3" },
-  { id: "para-llevar", label: "Para llevar" },
-];
+const LEGACY_LABELS = new Map([
+  ["mesa-1", "Mesa 1"],
+  ["mesa-2", "Mesa 2"],
+  ["mesa-3", "Mesa 3"],
+  ["para-llevar", "Para llevar"],
+]);
 
-const DESTINATION_LABELS = new Map(
-  ORDER_DESTINATIONS.map(({ id, label }) => [id, label])
-);
+export function getLegacyDestinationLabel(destinationId) {
+  return LEGACY_LABELS.get(destinationId) ?? "Cliente";
+}
 
-export function getDestinationLabel(destinationId) {
-  return DESTINATION_LABELS.get(destinationId) ?? "Mesa 1";
+export function buildCustomerTabId(name) {
+  const slug =
+    String(name || "")
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 22) || "cliente";
+  const suffix = Date.now().toString(36).slice(-6);
+  return `c-${slug}-${suffix}`;
 }
 
 export function parseClpPrice(priceText) {
@@ -26,17 +36,67 @@ export function formatClpPrice(amount) {
   return `$${safeAmount.toLocaleString("es-CL")}`;
 }
 
-export function groupCartByDestination(cartItems) {
+export function countItemsByDestination(cartItems) {
+  const counts = new Map();
+  for (const item of cartItems) {
+    counts.set(
+      item.destinationId,
+      (counts.get(item.destinationId) || 0) + (Number(item.quantity) || 0)
+    );
+  }
+  return counts;
+}
+
+export function findMatchingLoyaltyCustomers(loyaltyCustomers, rawQuery) {
+  const q = String(rawQuery || "").trim().toLowerCase();
+  if (q.length < 2 || !Array.isArray(loyaltyCustomers)) return [];
+
+  return loyaltyCustomers
+    .filter((c) =>
+      `${c.name || ""} ${c.cardCode || ""} ${c.email || ""} ${c.phone || ""}`
+        .toLowerCase()
+        .includes(q)
+    )
+    .slice(0, 5);
+}
+
+export function groupCartByDestination(cartItems, customerTabs = []) {
   const grouped = new Map(
-    ORDER_DESTINATIONS.map((dest) => [
-      dest.id,
-      { ...dest, items: [], subtotal: 0, itemCount: 0 },
+    customerTabs.map((tab) => [
+      tab.id,
+      {
+        id: tab.id,
+        label: tab.label,
+        loyaltyCustomerId: tab.loyaltyCustomerId || null,
+        loyaltyCardCode: tab.loyaltyCardCode || null,
+        loyaltyPhone: tab.loyaltyPhone || "",
+        items: [],
+        subtotal: 0,
+        itemCount: 0,
+      },
     ])
   );
 
   for (const item of cartItems) {
-    const group = grouped.get(item.destinationId);
-    if (!group) continue;
+    let group = grouped.get(item.destinationId);
+    if (!group) {
+      const fallbackLabel =
+        item.destinationLabel ||
+        LEGACY_LABELS.get(item.destinationId) ||
+        "Cliente";
+      group = {
+        id: item.destinationId,
+        label: fallbackLabel,
+        loyaltyCustomerId: item.loyaltyCustomerId || null,
+        loyaltyCardCode: item.loyaltyCardCode || null,
+        loyaltyPhone: item.loyaltyPhone || "",
+        items: [],
+        subtotal: 0,
+        itemCount: 0,
+      };
+      grouped.set(item.destinationId, group);
+    }
+
     const lineTotal = item.unitPrice * item.quantity;
     group.items.push({ ...item, lineTotal });
     group.subtotal += lineTotal;
@@ -54,27 +114,6 @@ export function calculateCartTotals(cartItems) {
     }),
     { totalItems: 0, grandTotal: 0 }
   );
-}
-
-export function buildOrderSummaryText(groupedOrders, grandTotal) {
-  const lines = ["*PEDIDO TERRÁNEA COFFEE BAR*", ""];
-
-  for (const group of groupedOrders) {
-    lines.push(`*${group.label}*`);
-    for (const item of group.items) {
-      const variantText = item.variantLabel ? ` (${item.variantLabel})` : "";
-      const priceText =
-        item.unitPrice > 0
-          ? formatClpPrice(item.lineTotal)
-          : "Consultar en barra";
-      lines.push(`• ${item.quantity}x ${item.name}${variantText} — ${priceText}`);
-    }
-    lines.push(`Subtotal ${group.label}: ${formatClpPrice(group.subtotal)}`);
-    lines.push("");
-  }
-
-  lines.push(`*TOTAL COMPRA: ${formatClpPrice(grandTotal)}*`);
-  return lines.join("\n");
 }
 
 export function formatSaleDate(date = new Date()) {
@@ -108,7 +147,7 @@ export function buildTableSaleReceiptText({
 }) {
   const lines = [
     "*VENTA FINALIZADA — TERRÁNEA COFFEE BAR*",
-    `Mesa: *${tableLabel}*`,
+    `Cliente: *${tableLabel}*`,
     `Fecha: ${dateLabel}`,
     `Pago: ${paymentMethod}`,
     "",

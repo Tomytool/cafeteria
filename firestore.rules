@@ -34,16 +34,27 @@ rules_version = '2';
 //   - updatedAt: timestamp (optional)
 //
 // Collection: settings
-// Document ID: "loyalty" (or config docId)
+// Document ID: "loyalty" (or general config docId other than "hours" / "premium")
 // Fields:
 //   - stampsRequired: number (required, 1..100)
 //   - rewardTitle: string (required, 1..200 chars)
 //   - updatedAt: timestamp (optional)
 //
-// Document ID: "hours" (editable only by 'desarrollador')
+// Document ID: "hours" (publicly readable, editable only by 'desarrollador')
 // Fields:
 //   - days: map (required, exact keys: monday, tuesday, wednesday, thursday, friday, saturday, sundayHolidays)
 //     - each day entry: map { hours: string (required, 0..60 chars), visible: bool (required) }
+//   - updatedAt: timestamp (optional)
+//
+// Document ID: "premium" (internal-only read for admin/dev, editable only by 'desarrollador')
+// Fields:
+//   - enabled: bool (required)
+//   - evaluationMode: string (required, 'historical' | 'rolling_days')
+//   - windowDays: int (required, 1..365)
+//   - minOrders: int (required, 0..10000)
+//   - minSpent: number (required, 0..100000000)
+//   - matchType: string (required, 'any' | 'all')
+//   - benefitLabel: string (required, 0..160 chars)
 //   - updatedAt: timestamp (optional)
 //
 // Collection: loyalty_customers
@@ -56,10 +67,15 @@ rules_version = '2';
 //   - email: string (required, valid email, <= 150 chars)
 //   - phone: string (required, 0..30 chars)
 //   - acceptsPromos: bool (required)
-//   - stampsCount: int (required, >= 0, must be 0 on public/cliente create)
-//   - totalOrders: int (required, >= 0, must be 0 on public/cliente create)
-//   - rewardsAvailable: int (required, >= 0, must be 0 on public/cliente create)
-//   - rewardsRedeemed: int (required, >= 0, must be 0 on public/cliente create)
+//   - stampsCount: int (required, 0..1000, must be 0 on public/cliente create)
+//   - totalOrders: int (required, 0..1000000, must be 0 on public/cliente create)
+//   - rewardsAvailable: int (required, 0..10000, must be 0 on public/cliente create)
+//   - rewardsRedeemed: int (required, 0..100000, must be 0 on public/cliente create)
+//   - totalSpent: number (optional, 0..1000000000, must be 0 if present on public/cliente create)
+//   - salesCount: int (optional, 0..1000000, must be 0 if present on public/cliente create)
+//   - recentPurchases: list (optional, max 100 items, must be empty if present on public/cliente create)
+//   - manualPremium: bool (optional, must be false if present on public/cliente create)
+//   - lastPurchaseAt: timestamp | null (optional, must be null/omitted on public/cliente create)
 //   - createdAt: timestamp (required on create, immutable)
 //   - updatedAt: timestamp (required)
 //
@@ -89,6 +105,8 @@ rules_version = '2';
 //   - dateLabel: string (required, 1..80 chars)
 //   - createdByUid: string (required, 1..128 chars, must match request.auth.uid on create)
 //   - createdByEmail: string (required, 0..150 chars)
+//   - loyaltyCustomerId: string | null (optional, 1..128 chars when string)
+//   - loyaltyCardCode: string | null (optional, 3..30 chars when string)
 //   - createdAt: timestamp (required)
 //
 // ===============================================================
@@ -256,11 +274,32 @@ service cloud.firestore {
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
+    function isValidPremiumSettings(data) {
+      return hasOnlyAllowedFields(data, [
+          'enabled', 'evaluationMode', 'windowDays', 'minOrders',
+          'minSpent', 'matchType', 'benefitLabel', 'updatedAt'
+        ])
+        && hasRequiredFields(data, [
+          'enabled', 'evaluationMode', 'windowDays', 'minOrders',
+          'minSpent', 'matchType', 'benefitLabel'
+        ])
+        && data.enabled is bool
+        && data.evaluationMode in ['historical', 'rolling_days']
+        && data.windowDays is int && data.windowDays >= 1 && data.windowDays <= 365
+        && data.minOrders is int && data.minOrders >= 0 && data.minOrders <= 10000
+        && data.minSpent is number && data.minSpent >= 0 && data.minSpent <= 100000000
+        && data.matchType in ['any', 'all']
+        && validStringLength(data.benefitLabel, 0, 160)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
     function isValidLoyaltyCustomer(data) {
       return hasOnlyAllowedFields(data, [
           'cardCode', 'uid', 'photoURL', 'name', 'email', 'phone',
           'acceptsPromos', 'stampsCount', 'totalOrders',
-          'rewardsAvailable', 'rewardsRedeemed', 'createdAt', 'updatedAt'
+          'rewardsAvailable', 'rewardsRedeemed', 'totalSpent',
+          'salesCount', 'recentPurchases', 'manualPremium',
+          'lastPurchaseAt', 'createdAt', 'updatedAt'
         ])
         && hasRequiredFields(data, [
           'cardCode', 'name', 'email', 'phone', 'acceptsPromos',
@@ -277,6 +316,11 @@ service cloud.firestore {
         && data.totalOrders is int && data.totalOrders >= 0 && data.totalOrders <= 1000000
         && data.rewardsAvailable is int && data.rewardsAvailable >= 0 && data.rewardsAvailable <= 10000
         && data.rewardsRedeemed is int && data.rewardsRedeemed >= 0 && data.rewardsRedeemed <= 100000
+        && (!('totalSpent' in data) || (data.totalSpent is number && data.totalSpent >= 0 && data.totalSpent <= 1000000000))
+        && (!('salesCount' in data) || (data.salesCount is int && data.salesCount >= 0 && data.salesCount <= 1000000))
+        && (!('recentPurchases' in data) || isValidList(data.recentPurchases, 100))
+        && (!('manualPremium' in data) || data.manualPremium is bool)
+        && (!('lastPurchaseAt' in data) || data.lastPurchaseAt == null || data.lastPurchaseAt is timestamp)
         && (!('createdAt' in data) || data.createdAt is timestamp)
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
@@ -285,7 +329,12 @@ service cloud.firestore {
       return data.stampsCount == 0
         && data.totalOrders == 0
         && data.rewardsAvailable == 0
-        && data.rewardsRedeemed == 0;
+        && data.rewardsRedeemed == 0
+        && (!('totalSpent' in data) || data.totalSpent == 0)
+        && (!('salesCount' in data) || data.salesCount == 0)
+        && (!('recentPurchases' in data) || data.recentPurchases.size() == 0)
+        && (!('manualPremium' in data) || data.manualPremium == false)
+        && (!('lastPurchaseAt' in data) || data.lastPurchaseAt == null);
     }
 
     function isValidLoyaltyEvent(data) {
@@ -304,7 +353,7 @@ service cloud.firestore {
       return hasOnlyAllowedFields(data, [
           'destinationId', 'tableLabel', 'items', 'itemCount', 'total',
           'paymentMethod', 'dateLabel', 'createdByUid', 'createdByEmail',
-          'createdAt'
+          'loyaltyCustomerId', 'loyaltyCardCode', 'createdAt'
         ])
         && hasRequiredFields(data, [
           'destinationId', 'tableLabel', 'items', 'itemCount', 'total',
@@ -320,6 +369,8 @@ service cloud.firestore {
         && validStringLength(data.dateLabel, 1, 80)
         && validStringLength(data.createdByUid, 1, 128)
         && validStringLength(data.createdByEmail, 0, 150)
+        && isValidOptionalStringOrNull(data, 'loyaltyCustomerId', 1, 128)
+        && isValidOptionalStringOrNull(data, 'loyaltyCardCode', 3, 30)
         && data.createdAt is timestamp;
     }
 
@@ -363,13 +414,14 @@ service cloud.firestore {
       allow delete: if isAdminOrDev();
     }
 
-    // Configuración global del programa de fidelización y horarios del local
+    // Configuración global del programa de fidelización, horarios del local y criterios internos de Cliente Premium
     match /settings/{docId} {
-      allow read: if true;
+      allow read: if (docId == 'premium' && isAdminOrDev()) || docId != 'premium';
       allow create, update: if (docId == 'hours' && isDeveloper() && isValidBusinessHours(request.resource.data))
-        || (docId != 'hours' && isAdminOrDev() && isValidLoyaltySettings(request.resource.data));
-      allow delete: if (docId == 'hours' && isDeveloper())
-        || (docId != 'hours' && isAdminOrDev());
+        || (docId == 'premium' && isDeveloper() && isValidPremiumSettings(request.resource.data))
+        || (docId != 'hours' && docId != 'premium' && isAdminOrDev() && isValidLoyaltySettings(request.resource.data));
+      allow delete: if ((docId == 'hours' || docId == 'premium') && isDeveloper())
+        || (docId != 'hours' && docId != 'premium' && isAdminOrDev());
     }
 
     // Clientes y tarjetas de fidelización

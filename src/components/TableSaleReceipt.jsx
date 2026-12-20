@@ -21,7 +21,8 @@ export function TableSaleReceipt({
   onContinue,
   onCloseDrawer,
 }) {
-  const [whatsappPhone, setWhatsappPhone] = useState(DEFAULT_WHATSAPP_PHONE);
+  const defaultPhone = sale.loyaltyPhone || DEFAULT_WHATSAPP_PHONE;
+  const [whatsappPhone, setWhatsappPhone] = useState(defaultPhone);
 
   const receiptText = buildTableSaleReceiptText(sale);
   const normalizedPhone = normalizeWhatsappPhone(whatsappPhone);
@@ -180,7 +181,7 @@ export function TableSaleReceipt({
           onClick={hasPendingTables ? onContinue : onCloseDrawer}
           className="w-full min-h-10.5 rounded-full bg-surface-elevated border border-border hover:border-primary/60 text-xs font-semibold text-foreground cursor-pointer"
         >
-          {hasPendingTables ? "Ver Otras Mesas" : "Cerrar"}
+          {hasPendingTables ? "Ver Otros Clientes" : "Cerrar"}
         </button>
       </div>
     </div>

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
+import { evaluateCustomerPremium } from "../services/premiumService";
 import { submitTableSale } from "../services/salesService";
 import {
   calculateCartTotals,
+  countItemsByDestination,
+  findMatchingLoyaltyCustomers,
   formatClpPrice,
   formatSaleDate,
   groupCartByDestination,
-  ORDER_DESTINATIONS,
 } from "../utils/orderUtils";
 import { TableSaleReceipt } from "./TableSaleReceipt";
 
@@ -13,15 +15,19 @@ export function CartDrawer({
   isOpen,
   onClose,
   cartItems,
+  customerTabs = [],
+  loyaltyCustomers = [],
+  premiumSettings,
   activeDestination,
   onChangeDestination,
+  onCreateCustomerTab,
   onUpdateQuantity,
   onRemoveItem,
   onClearDestination,
-  onClearCart,
 }) {
   const [finalizedSale, setFinalizedSale] = useState(undefined);
   const [tipByDestination, setTipByDestination] = useState({});
+  const [newCustomerName, setNewCustomerName] = useState("");
   const [saleError, setSaleError] = useState("");
 
   const handleClose = () => {
@@ -45,8 +51,36 @@ export function CartDrawer({
 
   if (!isOpen) return null;
 
-  const groupedOrders = groupCartByDestination(cartItems);
+  const groupedOrders = groupCartByDestination(cartItems, customerTabs);
+  const itemCounts = countItemsByDestination(cartItems);
   const { totalItems } = calculateCartTotals(cartItems);
+  const matchingClubMembers = findMatchingLoyaltyCustomers(
+    loyaltyCustomers,
+    newCustomerName
+  );
+
+  const handleCreateTabInDrawer = (event) => {
+    event.preventDefault();
+    const trimmed = newCustomerName.trim();
+    if (!trimmed || !onCreateCustomerTab) return;
+    onCreateCustomerTab(trimmed);
+    setNewCustomerName("");
+  };
+
+  const handleSelectClubMemberInDrawer = (member) => {
+    if (!onCreateCustomerTab) return;
+    onCreateCustomerTab({ name: member.name, loyaltyCustomer: member });
+    setNewCustomerName("");
+  };
+
+  const handleDeleteCustomerOrder = (destinationId) => {
+    onClearDestination(destinationId);
+    setTipByDestination((prev) => {
+      const next = { ...prev };
+      delete next[destinationId];
+      return next;
+    });
+  };
   const pendingGrandTotal = groupedOrders.reduce((sum, group) => {
     const tip = tipByDestination[group.id]
       ? Math.round(group.subtotal * 0.1)
@@ -79,6 +113,9 @@ export function CartDrawer({
     const salePayload = {
       destinationId: group.id,
       tableLabel: group.label,
+      loyaltyCustomerId: group.loyaltyCustomerId || null,
+      loyaltyCardCode: group.loyaltyCardCode || null,
+      loyaltyPhone: group.loyaltyPhone || "",
       items: saleItems,
       itemCount: group.itemCount,
       total: saleTotal,
@@ -142,7 +179,7 @@ export function CartDrawer({
               id="cart-drawer-title"
               className="font-display text-2xl uppercase tracking-wide text-foreground"
             >
-              Resumen por Mesa ({totalItems})
+              Resumen por Cliente ({totalItems})
             </h2>
           </div>
 
@@ -166,35 +203,108 @@ export function CartDrawer({
           </button>
         </div>
 
-        {/* Selector de mesa activa para próximos productos */}
-        <div className="px-5 py-3 bg-surface-elevated/70 border-b border-border space-y-2">
-          <span className="block text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Agregando productos para:
-          </span>
-          <div
-            className="grid grid-cols-4 gap-1.5"
-            role="group"
-            aria-label="Seleccionar mesa activa"
-          >
-            {ORDER_DESTINATIONS.map((dest) => {
-              const selected = activeDestination === dest.id;
-              return (
-                <button
-                  key={dest.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => onChangeDestination(dest.id)}
-                  className={`min-h-9 px-2 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                    selected
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-surface border border-border text-foreground/80 hover:border-primary/60"
-                  }`}
-                >
-                  {dest.label}
-                </button>
-              );
-            })}
-          </div>
+        {/* Selector y creador de cliente activo para próximos productos */}
+        <div className="px-5 py-3 bg-surface-elevated/70 border-b border-border space-y-2.5">
+          <form onSubmit={handleCreateTabInDrawer} className="flex items-center gap-2">
+            <input
+              type="text"
+              maxLength={50}
+              aria-label="Nombre de nuevo cliente"
+              value={newCustomerName}
+              onChange={(e) => setNewCustomerName(e.target.value)}
+              placeholder="Nuevo cliente (ej: Andrés)..."
+              className="flex-1 min-h-9 px-3 py-1 rounded-lg bg-input border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+            />
+            <button
+              type="submit"
+              disabled={!newCustomerName.trim()}
+              className="min-h-9 px-3.5 py-1 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-45 text-primary-foreground text-xs font-bold transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
+            >
+              + Cliente
+            </button>
+          </form>
+
+          {matchingClubMembers.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {matchingClubMembers.map((member) => {
+                const isPrem = evaluateCustomerPremium(
+                  member,
+                  premiumSettings
+                ).isPremium;
+                return (
+                  <button
+                    key={member.id}
+                    type="button"
+                    onClick={() => handleSelectClubMemberInDrawer(member)}
+                    className="min-h-7 px-2.5 py-0.5 rounded-full bg-background border border-primary/40 hover:border-primary text-[12px] font-semibold text-foreground inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <span className="text-primary">★</span>
+                    <span>{member.name}</span>
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      ({member.cardCode})
+                    </span>
+                    {isPrem && (
+                      <span className="px-1.5 rounded-full text-[10px] font-bold uppercase bg-primary/20 text-primary">
+                        Premium
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {customerTabs.length > 0 && (
+            <div className="space-y-1.5">
+              <span className="block text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Agregando productos para:
+              </span>
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="group"
+                aria-label="Seleccionar cliente activo"
+              >
+                {customerTabs.map((tab) => {
+                  const selected = activeDestination === tab.id;
+                  const count = itemCounts.get(tab.id) || 0;
+                  return (
+                    <div
+                      key={tab.id}
+                      className={`inline-flex items-center rounded-full border transition-colors ${
+                        selected
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-surface border-border text-foreground/80 hover:border-primary/60"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => onChangeDestination(tab.id)}
+                        className="min-h-8 px-3 py-1 rounded-full text-xs font-bold cursor-pointer"
+                      >
+                        {tab.label}
+                        {count > 0 ? ` (${count})` : ""}
+                      </button>
+                      {count === 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCustomerOrder(tab.id)}
+                          aria-label={`Cerrar pestaña de ${tab.label}`}
+                          className={`pr-2.5 pl-0.5 min-h-8 flex items-center justify-center text-xs cursor-pointer ${
+                            selected
+                              ? "text-primary-foreground/80 hover:text-primary-foreground"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Contenido principal */}
@@ -230,10 +340,10 @@ export function CartDrawer({
                 <path d="M16 10a4 4 0 0 1-8 0" />
               </svg>
               <h3 className="font-display text-xl uppercase text-foreground">
-                Tu pedido está vacío
+                No hay pedidos activos
               </h3>
               <p className="text-xs sm:text-sm text-muted-foreground max-w-xs mx-auto">
-                Elige una mesa o &ldquo;Para llevar&rdquo; y presiona{" "}
+                Escribe el nombre del cliente arriba para crear su pestaña y presiona{" "}
                 <strong>Agregar</strong> en los productos del menú.
               </p>
             </div>
@@ -258,6 +368,11 @@ export function CartDrawer({
                       <h3 className="font-display text-xl uppercase tracking-wide text-foreground">
                         {group.label}
                       </h3>
+                      {group.loyaltyCardCode && (
+                        <span className="px-2 py-0.5 rounded bg-background border border-primary/40 font-mono text-[11px] text-primary font-semibold">
+                          ★ {group.loyaltyCardCode}
+                        </span>
+                      )}
                     </div>
                     <span className="text-base font-semibold text-primary tabular-nums">
                       Subtotal: {formatClpPrice(group.subtotal)}
@@ -385,13 +500,37 @@ export function CartDrawer({
                           </strong>
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleFinalizeTable(group)}
-                        className="min-h-10 px-4 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm transition-colors cursor-pointer shrink-0"
-                      >
-                        Finalizar Venta
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCustomerOrder(group.id)}
+                          aria-label={`Borrar pedido de ${group.label}`}
+                          className="min-h-10 px-3.5 rounded-full bg-surface border border-border hover:border-red-500/60 hover:bg-red-950/40 text-xs font-semibold text-muted-foreground hover:text-red-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <svg
+                            className="w-3.5 h-3.5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M3 6h18" />
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                          </svg>
+                          Borrar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleFinalizeTable(group)}
+                          className="min-h-10 px-4 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                        >
+                          Finalizar Venta
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -402,27 +541,14 @@ export function CartDrawer({
 
         {/* Pie fijo con total general pendiente */}
         {!finalizedSale && groupedOrders.length > 0 && (
-          <div className="p-5 border-t border-border bg-background flex items-center justify-between gap-4">
-            <div>
-              <span className="text-xs font-medium text-muted-foreground block">
-                Total pendiente ({groupedOrders.length}{" "}
-                {groupedOrders.length === 1 ? "mesa" : "mesas"})
-              </span>
-              <strong className="font-display text-2xl text-primary tabular-nums">
-                {formatClpPrice(pendingGrandTotal)}
-              </strong>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setTipByDestination({});
-                onClearCart();
-              }}
-              className="min-h-10.5 px-4 rounded-full bg-surface-elevated border border-border text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              Vaciar todo
-            </button>
+          <div className="p-5 border-t border-border bg-background flex items-baseline justify-between gap-4">
+            <span className="text-xs font-medium text-muted-foreground">
+              Total pendiente ({groupedOrders.length}{" "}
+              {groupedOrders.length === 1 ? "cliente" : "clientes"})
+            </span>
+            <strong className="font-display text-2xl text-primary tabular-nums">
+              {formatClpPrice(pendingGrandTotal)}
+            </strong>
           </div>
         )}
       </div>

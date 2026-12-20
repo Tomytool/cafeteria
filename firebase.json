@@ -1,5 +1,14 @@
 {
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Terránea Coffee Bar",
+        "supportEmail": "terranea.cl@gmail.com"
+      }
+    }
   }
 }
